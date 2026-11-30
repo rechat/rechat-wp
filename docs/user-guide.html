@@ -205,7 +205,7 @@ body { margin: 0; background: #f6f7f7; }
 <body>
 <main class="rch-guide">
 <h1 class="rch-guide__title">Rechat Plugin User Guide</h1>
-<p class="rch-guide__meta">Rechat plugin version 7.0.107</p>
+<p class="rch-guide__meta">Rechat plugin version 7.0.109</p>
 <nav class="rch-guide__toc" aria-label="Contents"><h2>Contents</h2><ol><li><a href="#rch-guide-overview">Overview</a></li><li><a href="#rch-guide-getting-started">Getting started</a></li><li><a href="#rch-guide-syncing">Syncing</a></li><li><a href="#rch-guide-listings-blocks-and-shortcodes">Listings, blocks and shortcodes</a></li><li><a href="#rch-guide-shortcode-attributes-reference">Shortcode attributes reference</a></li><li><a href="#rch-guide-multisite-agent-websites">Multisite agent websites</a></li><li><a href="#rch-guide-multisite-buttons-reference">Multisite buttons reference</a></li><li><a href="#rch-guide-settings-reference">Settings reference</a></li><li><a href="#rch-guide-troubleshooting">Troubleshooting</a></li></ol></nav>
 <div class="rch-guide__content">
 <h2 id="rch-guide-overview">Overview</h2>
@@ -424,6 +424,26 @@ body { margin: 0; background: #f6f7f7; }
 <td>Your manual Off Market listings</td>
 </tr>
 <tr>
+<td>Mortgage Calculator</td>
+<td><code>[rch_mortgage_calculator]</code></td>
+<td>Monthly payment, breakdown, amortization, lead popup</td>
+</tr>
+<tr>
+<td>Affordability Calculator</td>
+<td><code>[rch_affordability_calculator]</code></td>
+<td>How much house a visitor can afford (36% / 43% debt-to-income)</td>
+</tr>
+<tr>
+<td>Mortgage Rates</td>
+<td><code>[rch_mortgage_rates]</code></td>
+<td>This week's 30- and 15-year averages (Freddie Mac) with a 52-week chart</td>
+</tr>
+<tr>
+<td>Mortgage Tools (tabs)</td>
+<td><code>[rch_mortgages_page]</code></td>
+<td>The three mortgage tools as tabs (shortcode adds a short FAQ)</td>
+</tr>
+<tr>
 <td>Agents Block</td>
 <td>(none)</td>
 <td>Agent cards with paging</td>
@@ -445,6 +465,15 @@ body { margin: 0; background: #f6f7f7; }
 <h3 id="rch-guide-add-a-search-bar-to-the-home-page">Add a search bar to the home page</h3>
 <p>Use <code>[rch_search_listing_form target_page=&quot;/listings/&quot;]</code>. Visitors type an area or ZIP and land on your listings page with the search applied. The target page must contain the Listing Block or <code>[listings]</code>.</p>
 <p>On an agent or office sub-site, add <code>scope=&quot;brand&quot;</code> to search every listing the brand has access to instead of only that site's own listings. The target page then shows the brand-wide results for that search only; opening the same page from the menu still shows the site's own listings.</p>
+<h3 id="rch-guide-add-a-mortgages-page">Add a Mortgages page</h3>
+<ol>
+<li>Create a page, e.g. <strong>Mortgages</strong> at <code>/mortgages/</code>.</li>
+<li>In the block inserter open <strong>Patterns → Rechat → Mortgages page</strong>. It adds an intro, the <strong>Mortgage Tools (tabs)</strong> block with the three tools inside, and a short FAQ. Or add the Shortcode block with <code>[rch_mortgages_page]</code>.</li>
+<li>Click each tool inside the tabs to set its own <strong>Lead popup (Rechat)</strong>: lead channel, tags, lead source and button text. Leave the channel and tags empty to use the defaults from <strong>Rechat → General</strong>. Without any channel the lead button is hidden.</li>
+<li>Optional: set starting values (home price, down payment, income …) and the tax, insurance and PMI rates for your market under <strong>Starting values</strong>. Leave <strong>Interest rate</strong> empty to use this week's Freddie Mac average.</li>
+<li>Publish. Links like <code>/mortgages/#rates</code> open that tab directly.</li>
+</ol>
+<p>Leads from these tools carry the visitor's numbers in the lead note, for example &quot;home price $600,000, down payment $60,000 (10%), 15-year at 6.54%, est. monthly payment $5,666&quot;. On an agent sub-site the lead goes to that agent, the same as the Leads Form block. Colours follow the Rechat <strong>primary color</strong>; a theme can change any <code>--rch-mt-*</code> CSS variable.</p>
 <h3 id="rch-guide-common-shortcode-examples">Common shortcode examples</h3>
 <pre><code class="language-text">[listings listing_statuses=&quot;Active&quot; property_types=&quot;Residential&quot; own_listing=&quot;true&quot; sort_by=&quot;-price&quot;]
 [rch_latest_listings display_type=&quot;swiper&quot; listing_statuses=&quot;Active&quot; limit=&quot;8&quot; navigation=&quot;true&quot;]
@@ -455,6 +484,10 @@ body { margin: 0; background: #f6f7f7; }
 [rch_testimonials agent_id=&quot;bbfa3a63-2fa0-4164-88e2-143e6ac6f9a0&quot; limit=&quot;6&quot;]
 [rch_off_market status=&quot;sold&quot; display_type=&quot;swiper&quot; columns=&quot;3&quot; autoplay=&quot;true&quot;]
 [rch_realscout_home_value title=&quot;What's my home worth?&quot; subtitle=&quot;Get a free instant estimate&quot;]
+[rch_mortgage_calculator home_price=&quot;650000&quot; down_payment_percent=&quot;10&quot; lead_channel=&quot;CHANNEL-ID&quot; tags=&quot;Mortgage,Website&quot;]
+[rch_affordability_calculator annual_income=&quot;150000&quot; monthly_debts=&quot;800&quot; down_payment=&quot;90000&quot;]
+[rch_mortgage_rates example_loan=&quot;500000&quot; show_chart=&quot;false&quot;]
+[rch_mortgages_page default_tab=&quot;rates&quot; calculator_lead_channel=&quot;CHANNEL-ID&quot; rates_tags=&quot;Rates&quot;]
 </code></pre>
 <p>Every attribute each shortcode accepts, with the values you can pick from, is listed in <strong>Shortcode attributes reference</strong> below.</p>
 <h3 id="rch-guide-agents-offices-regions-neighborhoods-off-market">Agents, offices, regions, neighborhoods, off market</h3>
@@ -1645,6 +1678,147 @@ body { margin: 0; background: #f6f7f7; }
 </tr>
 </tbody>
 </table></div>
+<h3 id="rch-guide-mortgage-tools-attributes">Mortgage tools attributes</h3>
+<p><code>[rch_mortgage_calculator]</code>, <code>[rch_affordability_calculator]</code> and <code>[rch_mortgage_rates]</code> take the same names as their block settings, written with underscores. <code>[rch_mortgages_page]</code> takes all of them too: an attribute without a prefix applies to every tool, <code>calculator_…</code>, <code>affordability_…</code> or <code>rates_…</code> applies to one tool only.</p>
+<div class="rch-guide__table"><table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Tools</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>title</code>, <code>intro</code></td>
+<td>all</td>
+<td>tool name / empty</td>
+<td>Heading and text above the tool (inside tabs the tab label uses the title)</td>
+</tr>
+<tr>
+<td><code>lead_channel</code></td>
+<td>all</td>
+<td>Rechat → General</td>
+<td>Rechat lead channel ID for this tool's leads</td>
+</tr>
+<tr>
+<td><code>tags</code></td>
+<td>all</td>
+<td>Rechat → General</td>
+<td>Comma-separated tags, e.g. <code>Mortgage,Website</code></td>
+</tr>
+<tr>
+<td><code>lead_source</code></td>
+<td>all</td>
+<td>tool name</td>
+<td>Lead source sent to Rechat</td>
+</tr>
+<tr>
+<td><code>cta_enabled</code></td>
+<td>all</td>
+<td><code>true</code></td>
+<td><code>false</code> hides the lead button</td>
+</tr>
+<tr>
+<td><code>cta_heading</code>, <code>cta_text</code>, <code>cta_button_text</code></td>
+<td>all</td>
+<td>per tool</td>
+<td>Text around the lead button</td>
+</tr>
+<tr>
+<td><code>form_title</code>, <code>submit_button_text</code></td>
+<td>all</td>
+<td>per tool / <code>Send</code></td>
+<td>Popup title and submit button</td>
+</tr>
+<tr>
+<td><code>phone_required</code></td>
+<td>all</td>
+<td><code>false</code></td>
+<td><code>true</code> makes the phone field required</td>
+</tr>
+<tr>
+<td><code>consent_text</code>, <code>privacy_policy_url</code></td>
+<td>all</td>
+<td>empty / site Privacy page</td>
+<td>Opt-in text under the popup form</td>
+</tr>
+<tr>
+<td><code>loan_term</code></td>
+<td>calculator, affordability</td>
+<td><code>30</code></td>
+<td><code>30</code>, <code>20</code>, <code>15</code> or <code>10</code></td>
+</tr>
+<tr>
+<td><code>interest_rate</code></td>
+<td>calculator, affordability</td>
+<td>this week's average</td>
+<td>Fixed starting rate in percent</td>
+</tr>
+<tr>
+<td><code>property_tax_rate</code>, <code>insurance_rate</code></td>
+<td>calculator, affordability</td>
+<td><code>1.1</code>, <code>0.35</code></td>
+<td>Percent of the home price per year</td>
+</tr>
+<tr>
+<td><code>pmi_rate</code></td>
+<td>calculator, affordability</td>
+<td><code>0.5</code></td>
+<td>Percent of the loan per year, added under 20% down</td>
+</tr>
+<tr>
+<td><code>hoa</code></td>
+<td>calculator, affordability</td>
+<td><code>0</code></td>
+<td>HOA dollars per month</td>
+</tr>
+<tr>
+<td><code>home_price</code>, <code>down_payment_percent</code></td>
+<td>calculator</td>
+<td><code>450000</code>, <code>20</code></td>
+<td>Starting values</td>
+</tr>
+<tr>
+<td><code>show_amortization</code></td>
+<td>calculator</td>
+<td><code>true</code></td>
+<td><code>false</code> hides the yearly chart and table</td>
+</tr>
+<tr>
+<td><code>annual_income</code>, <code>monthly_debts</code>, <code>down_payment</code></td>
+<td>affordability</td>
+<td><code>100000</code>, <code>500</code>, <code>60000</code></td>
+<td>Starting values</td>
+</tr>
+<tr>
+<td><code>example_loan</code></td>
+<td>rates</td>
+<td><code>400000</code></td>
+<td>Loan amount for the monthly payment on each rate card</td>
+</tr>
+<tr>
+<td><code>show_chart</code></td>
+<td>rates</td>
+<td><code>true</code></td>
+<td><code>false</code> hides the 52-week chart</td>
+</tr>
+<tr>
+<td><code>default_tab</code></td>
+<td>mortgages page</td>
+<td><code>calculator</code></td>
+<td>Tab that opens first: <code>calculator</code>, <code>affordability</code> or <code>rates</code></td>
+</tr>
+<tr>
+<td><code>anchor</code>, <code>class</code></td>
+<td>all</td>
+<td>empty</td>
+<td>Section id and extra CSS classes</td>
+</tr>
+</tbody>
+</table></div>
+<p>Rates are Freddie Mac's weekly Primary Mortgage Market Survey national averages (no API key needed), refreshed every 12 hours. The same data is available as JSON at <code>/wp-json/rch/v1/mortgage-rates</code>.</p>
 <h2 id="rch-guide-multisite-agent-websites">Multisite agent websites</h2>
 <p>On a WordPress Multisite network the plugin builds one sub-site per agent (and per office) from the hub's Agents and Offices, gives it the theme you pick, and fills that theme's settings from each agent's profile. Agent sites show only that agent's listings; office sites show only that office's listings.</p>
 <h3 id="rch-guide-before-you-start">Before you start</h3>

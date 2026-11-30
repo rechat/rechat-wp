@@ -1,5 +1,42 @@
 # Changelog
 
+## 7.0.109
+
+- **New: three mortgage tools, as blocks and shortcodes.** Nothing changes on a site until someone
+  adds one.
+  - **Mortgage Calculator** (`[rch_mortgage_calculator]`): monthly payment split into principal &
+    interest, property tax, homeowners insurance, PMI and HOA, plus loan amount, total interest,
+    payoff date, the month PMI ends and a yearly amortization schedule. Down payment works in $ or %.
+  - **Affordability Calculator** (`[rch_affordability_calculator]`): the highest home price at 36%
+    debt-to-income, a stretch price at 43%, a "try a home price" slider and an
+    Affordable / Stretch / Difficult meter.
+  - **Mortgage Rates** (`[rch_mortgage_rates]`): this week's 30- and 15-year fixed national
+    averages from Freddie Mac (no API key needed), the 1-week change, the 52-week range, the monthly
+    payment on an example loan and a 52-week chart. "Use rate" fills in the calculator on the same page.
+- **Every tool has its own lead popup.** Pick a Rechat lead channel and tags in each block's
+  settings, or leave them empty to use the defaults in Rechat → General. The lead includes the
+  visitor's numbers in the note, and the lead source is the tool's name. On agent sub-sites the lead
+  is assigned to the agent, the same as the Leads Form block. The phone field is optional by default.
+- **Mortgages page, as tabs:** the new **Mortgage Tools (tabs)** block holds the three tools and shows
+  one at a time. Each tab carries a live number ($2,990/mo · Up to $348K · 30-yr 7.21%). Links like
+  `#rates` open a tab directly, and "Use this rate" switches to the calculator with that rate filled in.
+  Each tool inside keeps its own settings, lead channel and tags. The block pattern
+  (Rechat → "Mortgages page") and `[rch_mortgages_page]` build the full page with a short FAQ. In the
+  shortcode, prefix an attribute with `calculator_`, `affordability_` or `rates_` to set it for one
+  tool only (e.g. `rates_lead_channel="…"`), and `default_tab="rates"` picks the tab that opens first.
+- **Interactive inputs:** every amount has a slider and a box you can type in. The loan term is a row
+  of buttons. The calculator shows a donut of the monthly payment and a year-by-year principal vs
+  interest chart (hover or use the arrow keys). Affordability shows a debt-to-income gauge. Rates
+  are shown as cards with a 52-week range and a loan-amount slider.
+- **Branding:** buttons, sliders and tabs use the Rechat primary colour when one is set. The charts
+  use a colour-blind-safe palette. Themes can override any `--rch-mt-*` CSS variable (colours,
+  `--rch-mt-c1`…`--rch-mt-c5` for the charts, radius, display font). The tools adapt to the width of their
+  container, so they work in narrow theme columns and on phones.
+- User Guide: new "Add a Mortgages page" steps, the four mortgage blocks in the blocks table, examples and a
+  "Mortgage tools attributes" reference.
+- Rates are cached for 12 hours across the network. The last good copy is kept if Freddie Mac is
+  unreachable. Public JSON: `/wp-json/rch/v1/mortgage-rates`.
+
 ## 7.0.107
 
 - **Changed: the Testimonials block and shortcode now filter by the agent, not by the agent's

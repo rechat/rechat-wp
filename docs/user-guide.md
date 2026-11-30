@@ -98,6 +98,10 @@ Add Rechat content to any page with a Gutenberg block (Widgets category) or a sh
 | Leads Form Block | `[rch_leads_form]` | Contact form that creates a lead in Rechat |
 | Testimonials Block | `[rch_testimonials]` | Testimonials from Rechat |
 | Off Market Block | `[rch_off_market]` | Your manual Off Market listings |
+| Mortgage Calculator | `[rch_mortgage_calculator]` | Monthly payment, breakdown, amortization, lead popup |
+| Affordability Calculator | `[rch_affordability_calculator]` | How much house a visitor can afford (36% / 43% debt-to-income) |
+| Mortgage Rates | `[rch_mortgage_rates]` | This week's 30- and 15-year averages (Freddie Mac) with a 52-week chart |
+| Mortgage Tools (tabs) | `[rch_mortgages_page]` | The three mortgage tools as tabs (shortcode adds a short FAQ) |
 | Agents Block | (none) | Agent cards with paging |
 | Offices Block / Regions Block | (none) | Office or region lists with paging |
 
@@ -114,6 +118,16 @@ Use `[rch_search_listing_form target_page="/listings/"]`. Visitors type an area 
 
 On an agent or office sub-site, add `scope="brand"` to search every listing the brand has access to instead of only that site's own listings. The target page then shows the brand-wide results for that search only; opening the same page from the menu still shows the site's own listings.
 
+### Add a Mortgages page
+
+1. Create a page, e.g. **Mortgages** at `/mortgages/`.
+2. In the block inserter open **Patterns → Rechat → Mortgages page**. It adds an intro, the **Mortgage Tools (tabs)** block with the three tools inside, and a short FAQ. Or add the Shortcode block with `[rch_mortgages_page]`.
+3. Click each tool inside the tabs to set its own **Lead popup (Rechat)**: lead channel, tags, lead source and button text. Leave the channel and tags empty to use the defaults from **Rechat → General**. Without any channel the lead button is hidden.
+4. Optional: set starting values (home price, down payment, income …) and the tax, insurance and PMI rates for your market under **Starting values**. Leave **Interest rate** empty to use this week's Freddie Mac average.
+5. Publish. Links like `/mortgages/#rates` open that tab directly.
+
+Leads from these tools carry the visitor's numbers in the lead note, for example "home price $600,000, down payment $60,000 (10%), 15-year at 6.54%, est. monthly payment $5,666". On an agent sub-site the lead goes to that agent, the same as the Leads Form block. Colours follow the Rechat **primary color**; a theme can change any `--rch-mt-*` CSS variable.
+
 ### Common shortcode examples
 
 ```text
@@ -126,6 +140,10 @@ On an agent or office sub-site, add `scope="brand"` to search every listing the 
 [rch_testimonials agent_id="bbfa3a63-2fa0-4164-88e2-143e6ac6f9a0" limit="6"]
 [rch_off_market status="sold" display_type="swiper" columns="3" autoplay="true"]
 [rch_realscout_home_value title="What's my home worth?" subtitle="Get a free instant estimate"]
+[rch_mortgage_calculator home_price="650000" down_payment_percent="10" lead_channel="CHANNEL-ID" tags="Mortgage,Website"]
+[rch_affordability_calculator annual_income="150000" monthly_debts="800" down_payment="90000"]
+[rch_mortgage_rates example_loan="500000" show_chart="false"]
+[rch_mortgages_page default_tab="rates" calculator_lead_channel="CHANNEL-ID" rates_tags="Rates"]
 ```
 
 Every attribute each shortcode accepts, with the values you can pick from, is listed in **Shortcode attributes reference** below.
@@ -434,6 +452,36 @@ RealScout's home value widget (address search → instant estimate), the same as
 | `secondary_button_color` | CSS color | `#ffffff` | "Back" button background |
 | `secondary_button_text_color` | CSS color | RealScout blue | "Back" button text color |
 | `widget_width` | CSS length, e.g. `100%` or `480px` | `auto` | Widget width |
+
+### Mortgage tools attributes
+
+`[rch_mortgage_calculator]`, `[rch_affordability_calculator]` and `[rch_mortgage_rates]` take the same names as their block settings, written with underscores. `[rch_mortgages_page]` takes all of them too: an attribute without a prefix applies to every tool, `calculator_…`, `affordability_…` or `rates_…` applies to one tool only.
+
+| Attribute | Tools | Default | What it does |
+| --- | --- | --- | --- |
+| `title`, `intro` | all | tool name / empty | Heading and text above the tool (inside tabs the tab label uses the title) |
+| `lead_channel` | all | Rechat → General | Rechat lead channel ID for this tool's leads |
+| `tags` | all | Rechat → General | Comma-separated tags, e.g. `Mortgage,Website` |
+| `lead_source` | all | tool name | Lead source sent to Rechat |
+| `cta_enabled` | all | `true` | `false` hides the lead button |
+| `cta_heading`, `cta_text`, `cta_button_text` | all | per tool | Text around the lead button |
+| `form_title`, `submit_button_text` | all | per tool / `Send` | Popup title and submit button |
+| `phone_required` | all | `false` | `true` makes the phone field required |
+| `consent_text`, `privacy_policy_url` | all | empty / site Privacy page | Opt-in text under the popup form |
+| `loan_term` | calculator, affordability | `30` | `30`, `20`, `15` or `10` |
+| `interest_rate` | calculator, affordability | this week's average | Fixed starting rate in percent |
+| `property_tax_rate`, `insurance_rate` | calculator, affordability | `1.1`, `0.35` | Percent of the home price per year |
+| `pmi_rate` | calculator, affordability | `0.5` | Percent of the loan per year, added under 20% down |
+| `hoa` | calculator, affordability | `0` | HOA dollars per month |
+| `home_price`, `down_payment_percent` | calculator | `450000`, `20` | Starting values |
+| `show_amortization` | calculator | `true` | `false` hides the yearly chart and table |
+| `annual_income`, `monthly_debts`, `down_payment` | affordability | `100000`, `500`, `60000` | Starting values |
+| `example_loan` | rates | `400000` | Loan amount for the monthly payment on each rate card |
+| `show_chart` | rates | `true` | `false` hides the 52-week chart |
+| `default_tab` | mortgages page | `calculator` | Tab that opens first: `calculator`, `affordability` or `rates` |
+| `anchor`, `class` | all | empty | Section id and extra CSS classes |
+
+Rates are Freddie Mac's weekly Primary Mortgage Market Survey national averages (no API key needed), refreshed every 12 hours. The same data is available as JSON at `/wp-json/rch/v1/mortgage-rates`.
 
 ## Multisite agent websites
 

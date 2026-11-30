@@ -14,3 +14,4 @@ import './blocks/leads-form-block';
 import './blocks/testimonials-block';
 import './blocks/off-market-block';
 import './blocks/realscout-block';
+import './blocks/mortgage-tools-blocks';
