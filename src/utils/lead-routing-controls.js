@@ -54,6 +54,7 @@ export function LeadRoutingPanel({ attributes, setAttributes, initialOpen = fals
         selectedTagsFrom = [],
         leadSource,
         phoneRequired,
+        askTimeline,
         consentText,
         privacyPolicyUrl,
     } = attributes;
@@ -128,6 +129,12 @@ export function LeadRoutingPanel({ attributes, setAttributes, initialOpen = fals
                     <TextControl label="Popup title" value={formTitle} onChange={(v) => setAttributes({ formTitle: v })} />
                     <TextControl label="Submit button" value={submitButtonText} onChange={(v) => setAttributes({ submitButtonText: v })} />
                     <ToggleControl
+                        label='Ask "When are you hoping to buy?"'
+                        help="Optional question in the popup; the answer is saved in the lead note."
+                        checked={!!askTimeline}
+                        onChange={(v) => setAttributes({ askTimeline: v })}
+                    />
+                    <ToggleControl
                         label="Phone number is required"
                         help="Off = optional phone (SMS / A2P 10DLC rules do not allow a forced phone without a separate opt-in)."
                         checked={!!phoneRequired}
@@ -157,8 +164,9 @@ export function leadRoutingAttributes(defaults) {
         ctaHeading: { type: 'string', default: defaults.ctaHeading },
         ctaText: { type: 'string', default: defaults.ctaText },
         ctaButtonText: { type: 'string', default: defaults.ctaButtonText },
-        formTitle: { type: 'string', default: defaults.ctaHeading },
-        submitButtonText: { type: 'string', default: 'Send' },
+        formTitle: { type: 'string', default: defaults.formTitle || defaults.ctaHeading },
+        submitButtonText: { type: 'string', default: defaults.submitButtonText || 'Send' },
+        askTimeline: { type: 'boolean', default: true },
         leadChannel: { type: 'string', default: '' },
         leadChannelName: { type: 'string', default: '' },
         selectedTagsFrom: { type: 'array', default: [] },

@@ -1,5 +1,38 @@
 # Changelog
 
+## 7.0.110
+
+- **Affordability tab: PMI in the payment breakdown.** The payment at the selected price is now
+  itemised (principal & interest, property tax, home insurance, PMI when the down payment is under
+  20%, HOA when set). The lines are whole dollars that always add up to the total shown; the same
+  rule now applies to the calculator's donut legend.
+- **Affordability tab: no-budget state.** When monthly debts leave no room for a housing payment
+  under the debt-to-income limit, the tool says "Based on your income and monthly debts, we
+  couldn’t estimate a home-buying budget." instead of showing $0, and hides the shopping buttons.
+- **Affordability tab: two ways to shop.** *Find homes in my budget* opens the site's Active Listings
+  page with the price the visitor picked as the max-price filter (no form). The page shows a short
+  "your budget" banner, a clear message when nothing matches, and a link back to change the budget.
+  The page is found automatically (first page with the Listing block or `[listings]`, "active" or
+  "listings" pages first) or set per block (**Active Listings page**). *Help me find a home* opens the
+  lead form; the lead carries the selected budget, the comfortable/stretch budgets and the inputs.
+- **Lead forms: "When are you hoping to buy?"** Optional question in every mortgage popup (block
+  setting **Ask "When are you hoping to buy?"**); the answer is saved in the Rechat lead note.
+- **Mortgage Calculator tab: email the estimate.** New copy "Want to lower your monthly payment? Get
+  your estimate by email, along with tips that could help you lower it." and the button **Email me my
+  estimate**. On submit the lead is saved in Rechat with the full calculation and the visitor gets an
+  email with the estimate, the payment breakdown and tips worked out from their numbers (PMI, rate,
+  term …). The email is sent with the Rechat API (`POST /emails`, email campaign to the visitor's
+  address) from the connected Rechat account; at most one email per address every 10 minutes. Block
+  setting **Email the estimate to the visitor** turns it off.
+  Good to know: Rechat sends the email as the Rechat user connected under Rechat → Connect (the API
+  has no separate sender address). To keep it out of spam, authenticate that user's email domain in
+  Rechat (Email Authentication: MX, SPF, DKIM, tracking CNAME and DMARC records on the domain); until
+  then mail providers show it "via mg.rechat.com" and may file it as spam.
+- Mortgage popups now post to their own action (`rch_mortgage_lead`): same nonce, anti-spam and agent
+  assignment as the Leads Form block; the lead note is built on the server from the visitor's numbers.
+- New filters: `rch_listing_list_html` (rendered `[listings]` / Listing block markup) and
+  `rch_mortgage_estimate_email_body` (Rechat email campaign body).
+
 ## 7.0.109
 
 - **New: three mortgage tools, as blocks and shortcodes.** Nothing changes on a site until someone

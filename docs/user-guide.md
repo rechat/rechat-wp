@@ -126,6 +126,8 @@ On an agent or office sub-site, add `scope="brand"` to search every listing the 
 4. Optional: set starting values (home price, down payment, income …) and the tax, insurance and PMI rates for your market under **Starting values**. Leave **Interest rate** empty to use this week's Freddie Mac average.
 5. Publish. Links like `/mortgages/#rates` open that tab directly.
 
+On the affordability tab, **Find homes in my budget** opens your Active Listings page filtered to the price the visitor picked (set the page under **Find homes in my budget → Active Listings page**, or leave it empty to find it automatically), and **Help me find a home** opens the lead form. On the calculator tab, **Email me my estimate** saves the lead and emails the visitor the estimate with tips to lower the payment; the email goes out through Rechat from the account connected under **Rechat → Connect**, so keep that connection active. The email shows that account as the sender; authenticate its email domain in Rechat (Email Authentication DNS records) or mail providers may put it in spam.
+
 Leads from these tools carry the visitor's numbers in the lead note, for example "home price $600,000, down payment $60,000 (10%), 15-year at 6.54%, est. monthly payment $5,666". On an agent sub-site the lead goes to that agent, the same as the Leads Form block. Colours follow the Rechat **primary color**; a theme can change any `--rch-mt-*` CSS variable.
 
 ### Common shortcode examples
@@ -475,6 +477,10 @@ RealScout's home value widget (address search → instant estimate), the same as
 | `hoa` | calculator, affordability | `0` | HOA dollars per month |
 | `home_price`, `down_payment_percent` | calculator | `450000`, `20` | Starting values |
 | `show_amortization` | calculator | `true` | `false` hides the yearly chart and table |
+| `email_estimate` | calculator | `true` | The popup also emails the estimate and tips to the visitor (Rechat email from the connected account) |
+| `ask_timeline` | all | `true` | Optional "When are you hoping to buy?" question; the answer goes into the lead note |
+| `find_button_text` | affordability | `Find homes in my budget` | Label of the button that opens Active Listings |
+| `listings_url` | affordability | found automatically | Active Listings page; the selected price is sent as the max-price filter |
 | `annual_income`, `monthly_debts`, `down_payment` | affordability | `100000`, `500`, `60000` | Starting values |
 | `example_loan` | rates | `400000` | Loan amount for the monthly payment on each rate card |
 | `show_chart` | rates | `true` | `false` hides the 52-week chart |

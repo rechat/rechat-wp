@@ -214,6 +214,7 @@ function rch_mortgage_donut_html(array $b, $center_label)
         'hoa' => __('HOA fees', 'rechat-plugin'),
     );
     $total  = max(0.01, (float) $b['total']);
+    $rp     = rch_mortgage_rounded_parts($b); // shown values add up to the shown total
     $offset = 0.0;
     $active = array_filter(array_keys($parts), static function ($k) use ($b) {
         return (float) $b[$k] > 0;
@@ -236,7 +237,7 @@ function rch_mortgage_donut_html(array $b, $center_label)
                 <?php endforeach; ?>
             </svg>
             <div class="rch-mt-donut__center" aria-live="polite" aria-atomic="true">
-                <span class="rch-mt-donut__value" data-out="total"><?php echo esc_html(rch_mortgage_money($b['total'])); ?></span>
+                <span class="rch-mt-donut__value" data-out="total"><?php echo esc_html(rch_mortgage_money($rp['total'])); ?></span>
                 <span class="rch-mt-donut__label"><?php echo esc_html($center_label); ?></span>
             </div>
         </div>
@@ -246,7 +247,7 @@ function rch_mortgage_donut_html(array $b, $center_label)
                     <span class="rch-mt-legend__dot rch-mt-legend__dot--<?php echo esc_attr($key); ?>" aria-hidden="true"></span>
                     <span class="rch-mt-legend__label"><?php echo esc_html($label); ?></span>
                     <span class="rch-mt-legend__pct" data-pct="<?php echo esc_attr($key); ?>"><?php echo esc_html(round((float) $b[$key] / $total * 100) . '%'); ?></span>
-                    <span class="rch-mt-legend__value" data-out="<?php echo esc_attr($key); ?>"><?php echo esc_html(rch_mortgage_money($b[$key])); ?></span>
+                    <span class="rch-mt-legend__value" data-out="<?php echo esc_attr($key); ?>"><?php echo esc_html(rch_mortgage_money($rp[$key])); ?></span>
                 </li>
             <?php endforeach; ?>
         </ul>
@@ -380,7 +381,7 @@ function rch_render_mortgage_calculator($raw = array())
                     <div><dt><?php esc_html_e('Payoff', 'rechat-plugin'); ?></dt><dd data-out="payoff"><?php echo esc_html(wp_date('M Y', strtotime('+' . $am['months'] . ' months'))); ?></dd></div>
                     <div data-row="pmiEnds"<?php echo $am['pmi_months'] > 0 ? '' : ' hidden'; ?>><dt><?php esc_html_e('PMI ends', 'rechat-plugin'); ?></dt><dd data-out="pmiEnds"><?php echo esc_html($am['pmi_months'] > 0 ? wp_date('M Y', strtotime('+' . $am['pmi_months'] . ' months')) : ''); ?></dd></div>
                 </dl>
-                <?php echo rch_mortgage_lead_cta_html($uid, $a); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+                <?php echo rch_mortgage_lead_cta_html($uid, $a, 'calculator'); // phpcs:ignore WordPress.Security.EscapeOutput ?>
             </div>
         </div>
 
@@ -495,7 +496,7 @@ function rch_render_mortgage_affordability($raw = array())
 
     ob_start();
     ?>
-    <section class="<?php echo rch_mortgage_wrapper_class('affordability', $raw); // phpcs:ignore WordPress.Security.EscapeOutput ?>" id="<?php echo esc_attr($uid); ?>" data-rch-mt="affordability" data-config="<?php echo esc_attr(wp_json_encode($config)); ?>"<?php echo rch_mortgage_tab_attrs('affordability', $a['title'] !== '' ? $a['title'] : __('How much can I afford?', 'rechat-plugin'), sprintf(__('Up to %s', 'rechat-plugin'), rch_mortgage_money_short($r['price']))); // phpcs:ignore WordPress.Security.EscapeOutput ?>>
+    <section class="<?php echo rch_mortgage_wrapper_class('affordability', $raw); // phpcs:ignore WordPress.Security.EscapeOutput ?>" id="<?php echo esc_attr($uid); ?>" data-rch-mt="affordability" data-zero="<?php echo $r['price'] > 0 ? '0' : '1'; ?>" data-config="<?php echo esc_attr(wp_json_encode($config)); ?>"<?php echo rch_mortgage_tab_attrs('affordability', $a['title'] !== '' ? $a['title'] : __('How much can I afford?', 'rechat-plugin'), sprintf(__('Up to %s', 'rechat-plugin'), rch_mortgage_money_short($r['price']))); // phpcs:ignore WordPress.Security.EscapeOutput ?>>
         <?php echo rch_mortgage_head_html($a); // phpcs:ignore WordPress.Security.EscapeOutput ?>
         <div class="rch-mt__grid">
             <form class="rch-mt__inputs" onsubmit="return false;" aria-label="<?php esc_attr_e('Your finances', 'rechat-plugin'); ?>">
@@ -510,6 +511,10 @@ function rch_render_mortgage_affordability($raw = array())
             </form>
 
             <div class="rch-mt__results">
+                <div class="rch-mt-zero" data-rch-mt-zero role="status"<?php echo $r['price'] > 0 ? ' hidden' : ''; ?>>
+                    <p class="rch-mt-zero__title"><?php esc_html_e('Based on your income and monthly debts, we couldn’t estimate a home-buying budget.', 'rechat-plugin'); ?></p>
+                    <p class="rch-mt-zero__text"><?php echo esc_html(sprintf(__('Your current debts leave no room for a housing payment under the %d%% debt-to-income limit. A higher income, lower monthly debts or a larger down payment would change that.', 'rechat-plugin'), RCH_MORTGAGE_DTI_STRETCH)); ?></p>
+                </div>
                 <div class="rch-mt-prices" aria-live="polite" aria-atomic="true">
                     <div class="rch-mt-price rch-mt-price--main">
                         <span class="rch-mt-price__label"><?php esc_html_e('Comfortable budget', 'rechat-plugin'); ?></span>
@@ -533,17 +538,20 @@ function rch_render_mortgage_affordability($raw = array())
 
                 <?php echo rch_mortgage_gauge_html($r['dti']); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 
-                <div class="rch-mt-payline">
-                    <span><?php esc_html_e('Monthly payment at this price', 'rechat-plugin'); ?></span>
-                    <strong data-out="total"><?php echo esc_html(rch_mortgage_money($b['total'])); ?></strong>
-                </div>
+                <?php $rp = rch_mortgage_rounded_parts($b); ?>
+                <ul class="rch-mt-lines" aria-label="<?php esc_attr_e('Monthly payment at this price', 'rechat-plugin'); ?>">
+                    <li data-row="pi"><span><?php esc_html_e('Principal & interest', 'rechat-plugin'); ?></span><strong data-out="pi"><?php echo esc_html(rch_mortgage_money($rp['pi'])); ?></strong></li>
+                    <li data-row="tax"><span><?php esc_html_e('Property tax', 'rechat-plugin'); ?></span><strong data-out="tax"><?php echo esc_html(rch_mortgage_money($rp['tax'])); ?></strong></li>
+                    <li data-row="ins"><span><?php esc_html_e('Home insurance', 'rechat-plugin'); ?></span><strong data-out="ins"><?php echo esc_html(rch_mortgage_money($rp['ins'])); ?></strong></li>
+                    <li data-row="pmi"<?php echo $rp['pmi'] > 0 ? '' : ' hidden'; ?>><span><?php esc_html_e('PMI (mortgage insurance)', 'rechat-plugin'); ?></span><strong data-out="pmi"><?php echo esc_html(rch_mortgage_money($rp['pmi'])); ?></strong></li>
+                    <li data-row="hoa"<?php echo $rp['hoa'] > 0 ? '' : ' hidden'; ?>><span><?php esc_html_e('HOA fees', 'rechat-plugin'); ?></span><strong data-out="hoa"><?php echo esc_html(rch_mortgage_money($rp['hoa'])); ?></strong></li>
+                    <li class="rch-mt-lines__total"><span><?php esc_html_e('Monthly payment at this price', 'rechat-plugin'); ?></span><strong data-out="total"><?php echo esc_html(rch_mortgage_money($rp['total'])); ?></strong></li>
+                </ul>
                 <dl class="rch-mt-stats">
-                    <div><dt><?php esc_html_e('Principal & interest', 'rechat-plugin'); ?></dt><dd data-out="pi"><?php echo esc_html(rch_mortgage_money($b['pi'])); ?></dd></div>
-                    <div><dt><?php esc_html_e('Taxes & insurance', 'rechat-plugin'); ?></dt><dd data-out="taxIns"><?php echo esc_html(rch_mortgage_money($b['tax'] + $b['ins'])); ?></dd></div>
                     <div><dt><?php esc_html_e('Loan amount', 'rechat-plugin'); ?></dt><dd data-out="loan"><?php echo esc_html(rch_mortgage_money($b['loan'])); ?></dd></div>
                     <div><dt><?php esc_html_e('Down payment', 'rechat-plugin'); ?></dt><dd data-out="downPct"><?php echo esc_html($b['price'] > 0 ? round($b['down'] / $b['price'] * 100, 1) . '%' : '—'); ?></dd></div>
                 </dl>
-                <?php echo rch_mortgage_lead_cta_html($uid, $a); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+                <?php echo rch_mortgage_lead_cta_html($uid, $a, 'affordability'); // phpcs:ignore WordPress.Security.EscapeOutput ?>
             </div>
         </div>
         <p class="rch-mt__disclaimer">
@@ -784,7 +792,7 @@ function rch_render_mortgage_rates($raw = array())
                 ?>
             </p>
         <?php endif; ?>
-        <div class="rch-mt__rates-cta"><?php echo rch_mortgage_lead_cta_html($uid, $a); // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
+        <div class="rch-mt__rates-cta"><?php echo rch_mortgage_lead_cta_html($uid, $a, 'rates'); // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
     </section>
     <?php
     return (string) ob_get_clean();

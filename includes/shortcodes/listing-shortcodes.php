@@ -351,6 +351,12 @@ function rch_render_listing_list($atts)
   </div>
 <?php
 
-  return ob_get_clean();
+  /**
+   * Filter the rendered listings markup (e.g. the mortgage tools' "your budget" banner).
+   *
+   * @param string $html Rendered markup.
+   * @param array  $atts Final shortcode attributes (URL filters applied).
+   */
+  return apply_filters('rch_listing_list_html', ob_get_clean(), $atts);
 }
 add_shortcode('listings', 'rch_render_listing_list');

@@ -1593,6 +1593,92 @@
     margin-top: 24px;
 }
 
+/* CTA with two actions (affordability: find homes + help me) */
+.rch-mt__cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    width: 100%;
+}
+
+.rch-mt .rch-mt__button--auto {
+    width: auto;
+}
+
+a.rch-mt__button,
+a.rch-mt__button:visited {
+    color: var(--rch-mt-on-primary);
+    text-decoration: none;
+}
+
+/* Affordability: itemised payment at the selected price */
+.rch-mt .rch-mt-lines {
+    margin: 0;
+    padding: 4px 16px;
+    border: 1px solid var(--rch-mt-line);
+    border-radius: calc(var(--rch-mt-radius) * .75);
+    background: var(--rch-mt-surface);
+    list-style: none;
+}
+
+.rch-mt .rch-mt-lines li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--rch-mt-line);
+    color: var(--rch-mt-muted);
+    font-size: 15px;
+}
+
+.rch-mt .rch-mt-lines li strong {
+    color: var(--rch-mt-ink);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.rch-mt .rch-mt-lines .rch-mt-lines__total {
+    border-bottom: 0;
+    color: var(--rch-mt-ink);
+    font-weight: 600;
+}
+
+.rch-mt .rch-mt-lines .rch-mt-lines__total strong {
+    font-size: 20px;
+}
+
+/* Affordability: no budget possible */
+.rch-mt-zero {
+    padding: 18px 20px;
+    border-left: 3px solid var(--rch-mt-warn);
+    border-radius: calc(var(--rch-mt-radius) * .5);
+    background: color-mix(in srgb, var(--rch-mt-warn) 9%, var(--rch-mt-surface));
+}
+
+.rch-mt .rch-mt-zero__title {
+    margin: 0 0 6px;
+    color: var(--rch-mt-ink);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.rch-mt .rch-mt-zero__text {
+    color: var(--rch-mt-muted);
+    font-size: 14px;
+}
+
+.rch-mt[data-zero="1"] .rch-mt-prices,
+.rch-mt[data-zero="1"] .rch-mt-try,
+.rch-mt[data-zero="1"] .rch-mt-gauge,
+.rch-mt[data-zero="1"] .rch-mt-lines,
+.rch-mt[data-zero="1"] .rch-mt-stats,
+.rch-mt[data-zero="1"] [data-rch-mt-cta] {
+    display: none !important;
+}
+
 /* ---------- FAQ ---------- */
 
 .rch-mt--faq .rch-mt__faq {
@@ -1766,6 +1852,33 @@ html.rch-mt-modal-open {
     color: var(--rch-mt-ink);
     font: inherit;
     font-size: 16px;
+}
+
+.rch-mt-modal .rch-mt-modal__group select {
+    width: 100%;
+    min-height: 46px;
+    margin: 0;
+    padding: 10px 40px 10px 14px;
+    border: 1px solid var(--rch-mt-line);
+    border-radius: calc(var(--rch-mt-radius) * .66);
+    background: var(--rch-mt-field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23697077' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 14px center;
+    color: var(--rch-mt-ink);
+    font: inherit;
+    font-size: 16px;
+    appearance: none;
+}
+
+.rch-mt-modal .rch-mt-modal__group select:focus {
+    border-color: var(--rch-mt-primary);
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--rch-mt-primary) 16%, transparent);
+}
+
+.rch-mt-modal .rch-mt-modal__lede {
+    margin: -4px 0 0;
+    color: var(--rch-mt-muted);
+    font-size: 15px;
+    line-height: 1.5;
 }
 
 .rch-mt-modal .rch-mt-modal__group textarea {

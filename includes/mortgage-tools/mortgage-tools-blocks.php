@@ -165,6 +165,7 @@ function rch_mortgage_tools_enqueue_assets()
                 'calculator'  => __('Mortgage calculator estimate', 'rechat-plugin'),
                 'affordability' => __('Affordability estimate', 'rechat-plugin'),
                 'rates'       => __('Mortgage rates inquiry', 'rechat-plugin'),
+                'emailFailed' => __('We saved your request, but we couldn’t email the estimate right now. One of our agents will follow up with it.', 'rechat-plugin'),
             ),
         ));
     }

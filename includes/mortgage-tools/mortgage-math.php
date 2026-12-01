@@ -202,6 +202,24 @@ function rch_mortgage_affordability(array $in)
 }
 
 /**
+ * Whole-dollar breakdown whose lines add up exactly to the shown total
+ * (the total is the sum of the rounded lines). Keep in sync with roundedParts() in the JS.
+ *
+ * @param array<string,float|bool> $b Breakdown from rch_mortgage_payment_breakdown().
+ * @return array{pi:int,tax:int,ins:int,pmi:int,hoa:int,total:int}
+ */
+function rch_mortgage_rounded_parts(array $b)
+{
+    $out = array();
+    foreach (array('pi', 'tax', 'ins', 'pmi', 'hoa') as $key) {
+        $out[$key] = (int) round((float) $b[$key]);
+    }
+    $out['total'] = array_sum($out);
+
+    return $out;
+}
+
+/**
  * Money format for server-rendered values ($1,234). JS re-renders with Intl.
  *
  * @param float $value

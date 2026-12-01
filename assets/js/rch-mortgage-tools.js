@@ -225,7 +225,16 @@
         return { setAuto: setAuto };
     }
 
+    /** Whole-dollar lines that add up to the shown total (mirrors rch_mortgage_rounded_parts). */
+    function roundedParts(b) {
+        var r = {};
+        ['pi', 'tax', 'ins', 'pmi', 'hoa'].forEach(function (k) { r[k] = Math.round(b[k] || 0); });
+        r.total = r.pi + r.tax + r.ins + r.pmi + r.hoa;
+        return r;
+    }
+
     function renderDonut(root, b) {
+        var rp = roundedParts(b);
         var keys = ['pi', 'tax', 'ins', 'pmi', 'hoa'];
         var total = b.total > 0 ? b.total : 1;
         var active = keys.filter(function (k) { return b[k] > 0; }).length;
@@ -240,12 +249,12 @@
                 seg.setAttribute('stroke-dashoffset', (25 - offset).toFixed(3));
             }
             offset += share;
-            setOut(root, key, money(b[key]));
+            setOut(root, key, money(rp[key]));
             root.querySelectorAll('[data-pct="' + key + '"]').forEach(function (el) { el.textContent = Math.round(share) + '%'; });
             var row = root.querySelector('[data-row="' + key + '"]');
             if (row && (key === 'pmi' || key === 'hoa')) { row.hidden = b[key] <= 0; }
         });
-        setOut(root, 'total', money(b.total));
+        setOut(root, 'total', money(rp.total));
     }
 
     function renderExtras(root, i, price, b) {
@@ -339,7 +348,7 @@
                 }).join('');
             }
             syncRanges(root);
-            headline(root, sprintf(state.tabValue || '%s/mo', money(b.total)));
+            headline(root, sprintf(state.tabValue || '%s/mo', money(roundedParts(b).total)));
         }
 
         field(root, 'downPct').addEventListener('input', function () { downEdited = 'pct'; });
@@ -367,6 +376,11 @@
 
         root.rchMt = {
             type: 'calculator',
+            inputs: function () {
+                if (!last) { return {}; }
+                var i = last.input;
+                return { price: i.price, down: i.down, rate: i.rate, term: i.term, taxRate: i.taxRate, insRate: i.insRate, pmiRate: i.pmiRate, hoa: i.hoa };
+            },
             setRate: function (rate, years) {
                 var radio = root.querySelector('[data-field="term"][value="' + years + '"]');
                 if (radio) { radio.checked = true; }
@@ -413,11 +427,16 @@
             // Tolerance: the max price sits exactly on the limit; float noise must not flip the tier.
             var tier = dti <= okLimit + 0.05 ? 'affordable' : (dti <= stretchLimit + 0.05 ? 'stretch' : 'difficult');
 
+            var rp = roundedParts(b);
             setOut(root, 'tryPrice', money(price));
-            setOut(root, 'total', money(b.total));
-            setOut(root, 'pi', money(b.pi));
-            setOut(root, 'taxIns', money(b.tax + b.ins));
+            ['pi', 'tax', 'ins', 'pmi', 'hoa'].forEach(function (k) {
+                setOut(root, k, money(rp[k]));
+                var row = root.querySelector('.rch-mt-lines [data-row="' + k + '"]');
+                if (row && (k === 'pmi' || k === 'hoa')) { row.hidden = rp[k] <= 0; }
+            });
+            setOut(root, 'total', money(rp.total));
             setOut(root, 'loan', money(b.loan));
+            updateFindLink(price);
             setOut(root, 'downPct', b.price > 0 ? (Math.round(b.down / b.price * 1000) / 10) + '%' : '—');
             setOut(root, 'dti', String(Math.round(dti)));
             setOut(root, 'tier', i18n[tier] || tier);
@@ -426,6 +445,19 @@
             renderExtras(root, i, price, b);
             if (slider) { paintRange(slider); }
             last = { input: i, breakdown: b, dti: dti, tier: tier };
+        }
+
+        // "Find homes in my budget": Active Listings with the selected price as the max-price filter.
+        var findLinks = root.querySelectorAll('[data-rch-mt-find]');
+        function updateFindLink(price) {
+            findLinks.forEach(function (a) {
+                try {
+                    var url = new URL(a.getAttribute('data-rch-mt-find'), window.location.href);
+                    url.searchParams.set('maximum_price', String(Math.round(price / 1000) * 1000));
+                    url.searchParams.set('rch_budget', '1');
+                    a.href = url.toString();
+                } catch (e) {}
+            });
         }
 
         function recalc() {
@@ -440,9 +472,14 @@
                 slider.value = String(Math.round(price / 5000) * 5000);
             }
             state.maxPrice = price;
+            // No room for a housing payment under the DTI limit: explain instead of showing $0.
+            var zero = price < 1000;
+            root.setAttribute('data-zero', zero ? '1' : '0');
+            var zeroNote = root.querySelector('[data-rch-mt-zero]');
+            if (zeroNote) { zeroNote.hidden = !zero; }
             showPrice(i, price);
             syncRanges(root);
-            headline(root, 'Up to ' + moneyShort(price));
+            headline(root, zero ? '—' : 'Up to ' + moneyShort(price));
         }
 
         bindMoneyFormat(root, ['income', 'debts', 'down', 'hoa']);
@@ -457,6 +494,11 @@
 
         root.rchMt = {
             type: 'affordability',
+            inputs: function () {
+                if (!last) { return {}; }
+                var i = last.input;
+                return { income: i.income, debts: i.debts, down: i.down, rate: i.rate, term: i.term, taxRate: i.taxRate, insRate: i.insRate, pmiRate: i.pmiRate, hoa: i.hoa, tryPrice: last.breakdown.price };
+            },
             summary: function () {
                 if (!last) { return ''; }
                 var i = last.input;
@@ -515,6 +557,7 @@
 
         root.rchMt = {
             type: 'rates',
+            inputs: function () { return loanEl ? { loan: num(loanEl.value) } : {}; },
             summary: function () {
                 var parts = [];
                 if (RATES['30']) { parts.push('30-year fixed ' + RATES['30'] + '%'); }
@@ -699,9 +742,9 @@
                 e.preventDefault();
                 if (!form.reportValidity()) { return; }
 
-                var message = (form.querySelector('[data-rch-mt-message]') || {}).value || '';
-                var summary = root.rchMt && root.rchMt.summary ? root.rchMt.summary() : '';
-                form.querySelector('[data-rch-mt-note]').value = [message.trim(), summary].filter(Boolean).join('\n\n');
+                // Raw numbers only; the server rebuilds the lead note and the estimate from them.
+                var inputsEl = form.querySelector('[data-rch-mt-inputs]');
+                if (inputsEl) { inputsEl.value = JSON.stringify(root.rchMt && root.rchMt.inputs ? root.rchMt.inputs() : {}); }
                 form.querySelector('[data-rch-mt-referer]').value = window.location.href;
 
                 if (status) { status.textContent = i18n.sending || 'Sending…'; }
@@ -721,6 +764,10 @@
                         form.hidden = true;
                         if (status) { status.textContent = ''; }
                         if (done) {
+                            var doneText = done.querySelector('[data-rch-mt-done-text]');
+                            if (doneText && form.querySelector('[name="email_estimate"]') && form.querySelector('[name="email_estimate"]').value === '1' && json.data && json.data.emailed === false) {
+                                doneText.textContent = i18n.emailFailed || 'We saved your request, but we couldn’t email the estimate right now. One of our agents will follow up with it.';
+                            }
                             done.hidden = false;
                             var closeBtn = done.querySelector('button');
                             if (closeBtn) { closeBtn.focus(); }

@@ -265,6 +265,7 @@
 <li>Optional: set starting values (home price, down payment, income …) and the tax, insurance and PMI rates for your market under <strong>Starting values</strong>. Leave <strong>Interest rate</strong> empty to use this week's Freddie Mac average.</li>
 <li>Publish. Links like <code>/mortgages/#rates</code> open that tab directly.</li>
 </ol>
+<p>On the affordability tab, <strong>Find homes in my budget</strong> opens your Active Listings page filtered to the price the visitor picked (set the page under <strong>Find homes in my budget → Active Listings page</strong>, or leave it empty to find it automatically), and <strong>Help me find a home</strong> opens the lead form. On the calculator tab, <strong>Email me my estimate</strong> saves the lead and emails the visitor the estimate with tips to lower the payment; the email goes out through Rechat from the account connected under <strong>Rechat → Connect</strong>, so keep that connection active. The email shows that account as the sender; authenticate its email domain in Rechat (Email Authentication DNS records) or mail providers may put it in spam.</p>
 <p>Leads from these tools carry the visitor's numbers in the lead note, for example &quot;home price $600,000, down payment $60,000 (10%), 15-year at 6.54%, est. monthly payment $5,666&quot;. On an agent sub-site the lead goes to that agent, the same as the Leads Form block. Colours follow the Rechat <strong>primary color</strong>; a theme can change any <code>--rch-mt-*</code> CSS variable.</p>
 <h3 id="rch-guide-common-shortcode-examples">Common shortcode examples</h3>
 <pre><code class="language-text">[listings listing_statuses=&quot;Active&quot; property_types=&quot;Residential&quot; own_listing=&quot;true&quot; sort_by=&quot;-price&quot;]
@@ -1577,6 +1578,30 @@
 <td>calculator</td>
 <td><code>true</code></td>
 <td><code>false</code> hides the yearly chart and table</td>
+</tr>
+<tr>
+<td><code>email_estimate</code></td>
+<td>calculator</td>
+<td><code>true</code></td>
+<td>The popup also emails the estimate and tips to the visitor (Rechat email from the connected account)</td>
+</tr>
+<tr>
+<td><code>ask_timeline</code></td>
+<td>all</td>
+<td><code>true</code></td>
+<td>Optional &quot;When are you hoping to buy?&quot; question; the answer goes into the lead note</td>
+</tr>
+<tr>
+<td><code>find_button_text</code></td>
+<td>affordability</td>
+<td><code>Find homes in my budget</code></td>
+<td>Label of the button that opens Active Listings</td>
+</tr>
+<tr>
+<td><code>listings_url</code></td>
+<td>affordability</td>
+<td>found automatically</td>
+<td>Active Listings page; the selected price is sent as the max-price filter</td>
 </tr>
 <tr>
 <td><code>annual_income</code>, <code>monthly_debts</code>, <code>down_payment</code></td>

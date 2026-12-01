@@ -80,13 +80,14 @@ function LoanPanel({ attributes, setAttributes }) {
     );
 }
 
-function makeEdit(name, renderPanels) {
+function makeEdit(name, renderPanels, renderMorePanels) {
     return function Edit({ attributes, setAttributes }) {
         return (
             <>
                 <InspectorControls>
                     <HeadPanel attributes={attributes} setAttributes={setAttributes} />
                     {renderPanels(attributes, setAttributes)}
+                    {renderMorePanels ? renderMorePanels(attributes, setAttributes) : null}
                     <LeadRoutingPanel attributes={attributes} setAttributes={setAttributes} />
                 </InspectorControls>
                 <ServerSideRender block={name} attributes={attributes} />
@@ -107,12 +108,15 @@ registerBlockType('rch-rechat-plugin/mortgage-calculator', {
         homePrice: { type: 'number', default: 450000 },
         downPaymentPercent: { type: 'number', default: 20 },
         showAmortization: { type: 'boolean', default: true },
+        emailEstimate: { type: 'boolean', default: true },
         ...loanAttributes,
         ...leadRoutingAttributes({
             leadSource: 'Mortgage Calculator',
-            ctaHeading: 'Ready to talk numbers?',
-            ctaText: 'Send us this estimate and our team will help you plan your next move.',
-            ctaButtonText: 'Talk to an expert',
+            ctaHeading: 'Want to lower your monthly payment?',
+            ctaText: 'Get your estimate by email, along with tips that could help you lower it.',
+            ctaButtonText: 'Email me my estimate',
+            formTitle: 'Email me my estimate',
+            submitButtonText: 'Send my estimate',
         }),
     },
     edit: makeEdit('rch-rechat-plugin/mortgage-calculator', (a, set) => (
@@ -121,6 +125,12 @@ registerBlockType('rch-rechat-plugin/mortgage-calculator', {
             {numberControl('Down payment (%)', a.downPaymentPercent, (v) => set({ downPaymentPercent: v }))}
             <LoanPanel attributes={a} setAttributes={set} />
             <ToggleControl label="Show amortization schedule" checked={!!a.showAmortization} onChange={(v) => set({ showAmortization: v })} />
+            <ToggleControl
+                label="Email the estimate to the visitor"
+                help="The lead popup also sends the estimate and payment breakdown by email (Rechat email, from the connected Rechat account)."
+                checked={!!a.emailEstimate}
+                onChange={(v) => set({ emailEstimate: v })}
+            />
         </PanelBody>
     )),
     save: () => null,
@@ -138,12 +148,15 @@ registerBlockType('rch-rechat-plugin/mortgage-affordability', {
         annualIncome: { type: 'number', default: 100000 },
         monthlyDebts: { type: 'number', default: 500 },
         downPayment: { type: 'number', default: 60000 },
+        findButtonText: { type: 'string', default: 'Find homes in my budget' },
+        listingsUrl: { type: 'string', default: '' },
         ...loanAttributes,
         ...leadRoutingAttributes({
             leadSource: 'Affordability Calculator',
             ctaHeading: 'Start shopping with confidence',
-            ctaText: 'Share your budget and we will show you homes that fit it.',
-            ctaButtonText: 'Find homes in my budget',
+            ctaText: 'Browse homes in your budget, or let one of our agents search for you.',
+            ctaButtonText: 'Help me find a home',
+            formTitle: 'Let an agent find homes in your budget',
         }),
     },
     edit: makeEdit('rch-rechat-plugin/mortgage-affordability', (a, set) => (
@@ -152,6 +165,17 @@ registerBlockType('rch-rechat-plugin/mortgage-affordability', {
             {numberControl('Monthly debts ($)', a.monthlyDebts, (v) => set({ monthlyDebts: v }))}
             {numberControl('Down payment ($)', a.downPayment, (v) => set({ downPayment: v }))}
             <LoanPanel attributes={a} setAttributes={set} />
+        </PanelBody>
+    ), (a, set) => (
+        <PanelBody title="Find homes in my budget" initialOpen={false}>
+            <TextControl label="Button label" value={a.findButtonText} onChange={(v) => set({ findButtonText: v })} />
+            <TextControl
+                label="Active Listings page"
+                help="Page with the Listing block or [listings]. The selected price is sent as the max-price filter. Empty = found automatically."
+                value={a.listingsUrl}
+                onChange={(v) => set({ listingsUrl: v })}
+                placeholder="/active-listings/"
+            />
         </PanelBody>
     )),
     save: () => null,

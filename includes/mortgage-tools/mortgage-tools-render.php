@@ -19,12 +19,13 @@ if (! defined('ABSPATH')) {
  */
 function rch_mortgage_tool_attribute_schema($tool)
 {
+    // source, CTA heading, CTA text, CTA button, popup title, submit button.
     $lead_defaults = array(
-        'calculator'    => array('Mortgage Calculator', 'Ready to talk numbers?', 'Send us this estimate and our team will help you plan your next move.', 'Talk to an expert'),
-        'affordability' => array('Affordability Calculator', 'Start shopping with confidence', 'Share your budget and we will show you homes that fit it.', 'Find homes in my budget'),
-        'rates'         => array('Mortgage Rates', 'Questions about today’s rates?', 'Our team can connect you with trusted local lenders.', 'Get in touch'),
+        'calculator'    => array('Mortgage Calculator', 'Want to lower your monthly payment?', 'Get your estimate by email, along with tips that could help you lower it.', 'Email me my estimate', 'Email me my estimate', 'Send my estimate'),
+        'affordability' => array('Affordability Calculator', 'Start shopping with confidence', 'Browse homes in your budget, or let one of our agents search for you.', 'Help me find a home', 'Let an agent find homes in your budget', 'Send'),
+        'rates'         => array('Mortgage Rates', 'Questions about today’s rates?', 'Our team can connect you with trusted local lenders.', 'Get in touch', 'Questions about today’s rates?', 'Send'),
     );
-    list($source, $cta_heading, $cta_text, $cta_button) = $lead_defaults[$tool];
+    list($source, $cta_heading, $cta_text, $cta_button, $form_title, $submit_text) = $lead_defaults[$tool];
 
     $schema = array(
         'title'            => array('type' => 'string', 'default' => ''),
@@ -35,8 +36,9 @@ function rch_mortgage_tool_attribute_schema($tool)
         'ctaHeading'       => array('type' => 'string', 'default' => $cta_heading),
         'ctaText'          => array('type' => 'string', 'default' => $cta_text),
         'ctaButtonText'    => array('type' => 'string', 'default' => $cta_button),
-        'formTitle'        => array('type' => 'string', 'default' => $cta_heading),
-        'submitButtonText' => array('type' => 'string', 'default' => 'Send'),
+        'formTitle'        => array('type' => 'string', 'default' => $form_title),
+        'submitButtonText' => array('type' => 'string', 'default' => $submit_text),
+        'askTimeline'      => array('type' => 'boolean', 'default' => true),
         'leadChannel'      => array('type' => 'string', 'default' => ''),
         'leadChannelName'  => array('type' => 'string', 'default' => ''),
         'selectedTagsFrom' => array('type' => 'array', 'default' => array()),
@@ -61,6 +63,7 @@ function rch_mortgage_tool_attribute_schema($tool)
             'homePrice'          => array('type' => 'number', 'default' => 450000),
             'downPaymentPercent' => array('type' => 'number', 'default' => 20),
             'showAmortization'   => array('type' => 'boolean', 'default' => true),
+            'emailEstimate'      => array('type' => 'boolean', 'default' => true), // popup emails the estimate
         ) + $loan;
     } elseif ($tool === 'affordability') {
         $schema['title']['default'] = 'How much house can I afford?';
@@ -68,6 +71,8 @@ function rch_mortgage_tool_attribute_schema($tool)
             'annualIncome' => array('type' => 'number', 'default' => 100000),
             'monthlyDebts' => array('type' => 'number', 'default' => 500),
             'downPayment'  => array('type' => 'number', 'default' => 60000),
+            'findButtonText' => array('type' => 'string', 'default' => 'Find homes in my budget'),
+            'listingsUrl'    => array('type' => 'string', 'default' => ''), // '' = auto-detect the Active Listings page
         ) + $loan;
     } else {
         $schema['title']['default'] = 'Today’s mortgage rates';
@@ -210,27 +215,48 @@ function rch_mortgage_is_editor_preview()
 
 
 /**
+ * Timeline choices for "When are you hoping to buy?" (value => label).
+ *
+ * @return array<string,string>
+ */
+function rch_mortgage_timeline_options()
+{
+    return array(
+        'asap'      => __('As soon as possible', 'rechat-plugin'),
+        '0-3'       => __('Within 3 months', 'rechat-plugin'),
+        '3-6'       => __('3 to 6 months', 'rechat-plugin'),
+        '6-12'      => __('6 to 12 months', 'rechat-plugin'),
+        '12+'       => __('More than a year', 'rechat-plugin'),
+        'exploring' => __('Just exploring', 'rechat-plugin'),
+    );
+}
+
+/**
  * Lead call-to-action + popup (<dialog>) with the Rechat lead form.
  *
- * Posts to the same AJAX action as the Leads Form block (rch_submit_lead_rechat_api),
- * so nonce, anti-spam, agent-subsite assignee and POST /leads behave identically.
- * The visitor's numbers are appended to the lead note by the front-end script.
+ * The popup posts to rch_mortgage_lead (includes/mortgage-tools/mortgage-tools-lead.php):
+ * same nonce / anti-spam / assignee rules as the Leads Form block, the lead note is built on
+ * the server from the visitor's numbers, and the calculator can email the estimate.
  *
  * @param string $uid
  * @param array<string,mixed> $a Normalized attributes.
+ * @param string $tool calculator|affordability|rates
  * @return string
  */
-function rch_mortgage_lead_cta_html($uid, array $a)
+function rch_mortgage_lead_cta_html($uid, array $a, $tool = '')
 {
-    if (empty($a['ctaEnabled'])) {
-        return '';
-    }
-
     list($channel, $tags) = rch_mortgage_tool_lead_routing($a);
     $is_editor = rch_mortgage_is_editor_preview();
+    $lead_ok   = ! empty($a['ctaEnabled']) && $channel !== '';
 
-    if ($channel === '') {
-        if ($is_editor) {
+    // Affordability: "Find homes in my budget" works without a lead channel (it is a link).
+    $find_url = '';
+    if ($tool === 'affordability') {
+        $find_url = rch_mortgage_listings_url($a);
+    }
+
+    if (! $lead_ok && $find_url === '') {
+        if ($is_editor && ! empty($a['ctaEnabled'])) {
             return '<p class="rch-mt__notice">' . esc_html__('Lead button hidden: choose a Lead Channel in the block settings (or a default channel in Rechat → General).', 'rechat-plugin') . '</p>';
         }
         return '';
@@ -242,30 +268,43 @@ function rch_mortgage_lead_cta_html($uid, array $a)
     if ($a['consentText'] !== '' && $privacy === '' && function_exists('get_privacy_policy_url')) {
         $privacy = (string) get_privacy_policy_url();
     }
+    $emails_estimate = $tool === 'calculator' && ! empty($a['emailEstimate']);
 
-    if (! $is_editor && function_exists('rch_lead_antispam_enqueue_captcha')) {
+    if ($lead_ok && ! $is_editor && function_exists('rch_lead_antispam_enqueue_captcha')) {
         rch_lead_antispam_enqueue_captcha();
     }
 
     ob_start();
     ?>
-    <div class="rch-mt__cta">
+    <div class="rch-mt__cta" data-rch-mt-cta>
         <?php if ($a['ctaHeading'] !== '') : ?><p class="rch-mt__cta-heading"><?php echo esc_html($a['ctaHeading']); ?></p><?php endif; ?>
         <?php if ($a['ctaText'] !== '') : ?><p class="rch-mt__cta-text"><?php echo esc_html($a['ctaText']); ?></p><?php endif; ?>
-        <button type="button" class="rch-mt__button" data-rch-mt-open="<?php echo esc_attr($form_id); ?>" aria-haspopup="dialog"><?php echo esc_html($a['ctaButtonText']); ?></button>
+        <div class="rch-mt__cta-actions">
+            <?php if ($find_url !== '') : ?>
+                <a class="rch-mt__button" href="<?php echo esc_url($find_url); ?>" data-rch-mt-find="<?php echo esc_attr($find_url); ?>"><?php echo esc_html($a['findButtonText'] ?? __('Find homes in my budget', 'rechat-plugin')); ?></a>
+            <?php endif; ?>
+            <?php if ($lead_ok) : ?>
+                <button type="button" class="rch-mt__button<?php echo $find_url !== '' ? ' rch-mt__button--ghost rch-mt__button--auto' : ''; ?>" data-rch-mt-open="<?php echo esc_attr($form_id); ?>" aria-haspopup="dialog"><?php echo esc_html($a['ctaButtonText']); ?></button>
+            <?php endif; ?>
+        </div>
     </div>
 
-    <?php if (! $is_editor) : ?>
+    <?php if ($lead_ok && ! $is_editor) : ?>
     <dialog class="rch-mt-modal" id="<?php echo esc_attr($form_id); ?>-dialog" aria-labelledby="<?php echo esc_attr($form_id); ?>-title">
         <div class="rch-mt-modal__card">
             <button type="button" class="rch-mt-modal__close" data-rch-mt-close aria-label="<?php esc_attr_e('Close', 'rechat-plugin'); ?>">
                 <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
             </button>
-            <form id="<?php echo esc_attr($form_id); ?>" class="rch-mt-modal__form" method="post" action="<?php echo esc_url(admin_url('admin-ajax.php')); ?>" data-rch-mt-lead>
+            <form id="<?php echo esc_attr($form_id); ?>" class="rch-mt-modal__form" method="post" action="<?php echo esc_url(admin_url('admin-ajax.php')); ?>" data-rch-mt-lead data-tool="<?php echo esc_attr($tool); ?>">
                 <h2 class="rch-mt-modal__title" id="<?php echo esc_attr($form_id); ?>-title"><?php echo esc_html($a['formTitle']); ?></h2>
+                <?php if ($emails_estimate) : ?>
+                    <p class="rch-mt-modal__lede"><?php esc_html_e('We’ll email your estimate and payment breakdown, with tips that could lower your monthly payment.', 'rechat-plugin'); ?></p>
+                <?php endif; ?>
                 <p class="rch-mt-modal__summary" data-rch-mt-summary></p>
 
-                <input type="hidden" name="action" value="rch_submit_lead_rechat_api" />
+                <input type="hidden" name="action" value="rch_mortgage_lead" />
+                <input type="hidden" name="tool" value="<?php echo esc_attr($tool); ?>" />
+                <input type="hidden" name="email_estimate" value="<?php echo $emails_estimate ? '1' : '0'; ?>" />
                 <input type="hidden" name="rch_lead_nonce_field" value="<?php echo esc_attr(wp_create_nonce('rch_lead_form')); ?>" />
                 <?php
                 if (function_exists('rch_lead_antispam_render_fields')) {
@@ -275,11 +314,10 @@ function rch_mortgage_lead_cta_html($uid, array $a)
                 ?>
                 <input type="hidden" name="lead_channel" value="<?php echo esc_attr($channel); ?>" />
                 <input type="hidden" name="assignee_email" value="<?php echo esc_attr($assignee); ?>" />
-                <input type="hidden" name="use_mortgage_question_lead_source" value="0" />
                 <input type="hidden" name="lead_source_custom" value="<?php echo esc_attr($a['leadSource']); ?>" />
                 <input type="hidden" name="tags_json" value="<?php echo esc_attr(wp_json_encode($tags)); ?>" />
                 <input type="hidden" name="referer_url" value="" data-rch-mt-referer />
-                <input type="hidden" name="note" value="" data-rch-mt-note />
+                <input type="hidden" name="inputs_json" value="" data-rch-mt-inputs />
 
                 <div class="rch-mt-modal__row">
                     <div class="rch-mt-modal__group">
@@ -299,9 +337,20 @@ function rch_mortgage_lead_cta_html($uid, array $a)
                     <label for="<?php echo esc_attr($form_id); ?>-phone"><?php echo esc_html($a['phoneRequired'] ? __('Phone Number', 'rechat-plugin') : __('Phone Number (optional)', 'rechat-plugin')); ?></label>
                     <input type="tel" id="<?php echo esc_attr($form_id); ?>-phone" name="phone_number" autocomplete="tel" <?php echo $a['phoneRequired'] ? 'required' : ''; ?> />
                 </div>
+                <?php if (! empty($a['askTimeline'])) : ?>
+                    <div class="rch-mt-modal__group">
+                        <label for="<?php echo esc_attr($form_id); ?>-timeline"><?php esc_html_e('When are you hoping to buy? (optional)', 'rechat-plugin'); ?></label>
+                        <select id="<?php echo esc_attr($form_id); ?>-timeline" name="timeline">
+                            <option value=""><?php esc_html_e('Select a timeframe', 'rechat-plugin'); ?></option>
+                            <?php foreach (rch_mortgage_timeline_options() as $value => $label) : ?>
+                                <option value="<?php echo esc_attr($value); ?>"><?php echo esc_html($label); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                <?php endif; ?>
                 <div class="rch-mt-modal__group">
                     <label for="<?php echo esc_attr($form_id); ?>-message"><?php esc_html_e('Message (optional)', 'rechat-plugin'); ?></label>
-                    <textarea id="<?php echo esc_attr($form_id); ?>-message" rows="3" data-rch-mt-message></textarea>
+                    <textarea id="<?php echo esc_attr($form_id); ?>-message" name="note" rows="3"></textarea>
                 </div>
 
                 <?php if ($a['consentText'] !== '' || $privacy !== '') : ?>
@@ -317,8 +366,8 @@ function rch_mortgage_lead_cta_html($uid, array $a)
                 <p class="rch-mt-modal__status" role="status" aria-live="polite" data-rch-mt-status></p>
             </form>
             <div class="rch-mt-modal__done" data-rch-mt-done hidden>
-                <p class="rch-mt-modal__title"><?php esc_html_e('Thank you!', 'rechat-plugin'); ?></p>
-                <p><?php esc_html_e('We received your details and will be in touch soon.', 'rechat-plugin'); ?></p>
+                <p class="rch-mt-modal__title"><?php echo esc_html($emails_estimate ? __('Check your inbox', 'rechat-plugin') : __('Thank you!', 'rechat-plugin')); ?></p>
+                <p data-rch-mt-done-text><?php echo esc_html($emails_estimate ? __('We’re emailing your estimate now. One of our agents will also be in touch.', 'rechat-plugin') : __('We received your details and will be in touch soon.', 'rechat-plugin')); ?></p>
                 <button type="button" class="rch-mt__button" data-rch-mt-close><?php esc_html_e('Close', 'rechat-plugin'); ?></button>
             </div>
         </div>
@@ -326,6 +375,58 @@ function rch_mortgage_lead_cta_html($uid, array $a)
     <?php endif; ?>
     <?php
     return (string) ob_get_clean();
+}
+
+/**
+ * Active Listings page for "Find homes in my budget": block setting, else the first published
+ * page whose content holds the Listing block or [listings] (pages named like "active" or
+ * "listings" first). Cached per site for 12 hours.
+ *
+ * @param array<string,mixed> $a
+ * @return string Absolute URL or ''.
+ */
+function rch_mortgage_listings_url(array $a)
+{
+    $explicit = trim((string) ($a['listingsUrl'] ?? ''));
+    if ($explicit !== '') {
+        return strpos($explicit, '/') === 0 ? home_url($explicit) : esc_url_raw($explicit);
+    }
+
+    $cached = get_transient('rch_mortgage_listings_page');
+    if (is_string($cached)) {
+        return $cached;
+    }
+
+    global $wpdb;
+    $rows = $wpdb->get_results(
+        "SELECT ID, post_name, post_title FROM {$wpdb->posts}
+         WHERE post_type = 'page' AND post_status = 'publish'
+           AND (post_content LIKE '%wp:rch-rechat-plugin/listing-block%' OR post_content LIKE '%[listings%')
+         ORDER BY menu_order ASC, ID ASC LIMIT 50"
+    );
+    $best  = 0;
+    $score = -1;
+    foreach ((array) $rows as $row) {
+        $name = strtolower($row->post_name . ' ' . $row->post_title);
+        $s = 0;
+        if (strpos($name, 'active') !== false) {
+            $s += 3;
+        }
+        if (strpos($name, 'listing') !== false || strpos($name, 'search') !== false || strpos($name, 'properties') !== false) {
+            $s += 2;
+        }
+        if (strpos($name, 'sold') !== false || strpos($name, 'lease') !== false || strpos($name, 'rent') !== false) {
+            $s -= 5;
+        }
+        if ($s > $score) {
+            $score = $s;
+            $best  = (int) $row->ID;
+        }
+    }
+    $url = $best ? (string) get_permalink($best) : '';
+    set_transient('rch_mortgage_listings_page', $url, 12 * HOUR_IN_SECONDS);
+
+    return $url;
 }
 
 /**
