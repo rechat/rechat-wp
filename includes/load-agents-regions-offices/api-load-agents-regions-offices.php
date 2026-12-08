@@ -123,9 +123,21 @@ function rch_update_agents_offices_regions_data()
         );
     }
 
+    // Agents removed from Rechat that own a sub-site (see rch_retire_missing_agents()).
+    $agents_line = "<b>Agents</b></br> added: {$agents_result['agent_add_count']}, updated: {$agents_result['agent_update_count']}";
+    $retired  = (int) ($agents_result['agent_retired_count'] ?? 0);
+    $pending  = (int) ($agents_result['agent_pending_removal_count'] ?? 0);
+    $restored = (int) ($agents_result['agent_restored_count'] ?? 0);
+    if ($retired || $pending || $restored) {
+        $agents_line .= "</br> removed from Rechat: archived {$retired}, waiting for next sync {$pending}, back in Rechat (restored) {$restored}";
+    }
+    if (! empty($agents_result['agent_removal_aborted'])) {
+        $agents_line .= '</br> removed-agent check skipped: ' . esc_html($agents_result['agent_removal_aborted']);
+    }
+
     // Assemble the sync result data.
     $sync_data = array(
-        'agents'  => "<b>Agents</b></br> added: {$agents_result['agent_add_count']}, updated: {$agents_result['agent_update_count']}",
+        'agents'  => $agents_line,
         'regions' => "<b>Regions</b></br> added: $region_add_count, updated: $region_update_count",
         'offices' => "<b>Offices</b></br> added: $office_add_count, updated: $office_update_count",
         'branding' => "<b>Branding</b></br> Updated primary color and logos",

@@ -798,6 +798,211 @@ function rch_delete_outdated_posts($post_type, $current_brand_ids, $meta_key)
     }
 }
 /*******************************
+ * Agents removed from Rechat that own a network sub-site
+ *
+ * rch_delete_outdated_posts() never deletes an agent post that owns a sub-site
+ * (deleting would archive the site with no way back). Without the functions
+ * below such agents stayed published on the hub and their sub-site stayed live
+ * forever after they left the Rechat roster. Rechat is the source of truth:
+ *
+ * - An agent with a sub-site that is missing from the API response is counted
+ *   as "missing" (_rch_missing_since / _rch_missing_count).
+ * - After RCH_AGENT_RETIRE_MIN_MISSES syncs in a row, at least
+ *   RCH_AGENT_RETIRE_MIN_HOURS apart from the first miss, the agent is RETIRED:
+ *   hub post → draft (gone from /agents/), sub-site archived. Nothing is deleted.
+ * - When the agent comes back in Rechat, the sync restores the previous post
+ *   status and re-enables the sub-site (unless an admin had disabled it before).
+ * - Safety stop: when the API returned no agents, the agent list was incomplete,
+ *   or more than RCH_AGENT_RETIRE_MAX_RATIO of the linked agents vanished in one
+ *   run, nothing is counted or retired (API glitch / wrong brand protection).
+ ******************************/
+if (! defined('RCH_AGENT_RETIRE_MIN_MISSES')) {
+    define('RCH_AGENT_RETIRE_MIN_MISSES', 2);
+}
+if (! defined('RCH_AGENT_RETIRE_MIN_HOURS')) {
+    define('RCH_AGENT_RETIRE_MIN_HOURS', 6);
+}
+if (! defined('RCH_AGENT_RETIRE_MAX_RATIO')) {
+    define('RCH_AGENT_RETIRE_MAX_RATIO', 0.2);
+}
+
+/**
+ * Retire one agent post: hub post → draft, linked sub-site archived.
+ * Writes post_status with $wpdb so no save_post hook can create or relink a site.
+ *
+ * @param  int $post_id Agent post ID.
+ * @return bool True when the agent was retired now.
+ */
+function rch_retire_agent_post(int $post_id): bool
+{
+    global $wpdb;
+
+    $post = get_post($post_id);
+    if (! $post || $post->post_type !== 'agents') {
+        return false;
+    }
+    if (get_post_meta($post_id, '_rch_removed_from_rechat', true)) {
+        return false; // Already retired.
+    }
+
+    $site_enabled = function_exists('rch_multisite_is_agent_site_enabled')
+        ? rch_multisite_is_agent_site_enabled($post_id)
+        : true;
+
+    update_post_meta($post_id, '_rch_removed_from_rechat', gmdate('Y-m-d H:i:s'));
+    update_post_meta($post_id, '_rch_retired_prev_status', $post->post_status);
+    update_post_meta($post_id, '_rch_retired_prev_site_enabled', $site_enabled ? '1' : '0');
+
+    $wpdb->update($wpdb->posts, array('post_status' => 'draft'), array('ID' => $post_id));
+    clean_post_cache($post_id);
+
+    if (function_exists('rch_multisite_set_agent_site_enabled')) {
+        rch_multisite_set_agent_site_enabled($post_id, false);
+    }
+
+    error_log('Rechat Plugin: Agent post ' . $post_id . ' (' . $post->post_title . ') is no longer in Rechat - unpublished and its sub-site archived.');
+
+    /**
+     * Fired after an agent that left Rechat was retired (post drafted, sub-site archived).
+     *
+     * @param int $post_id Agent post ID.
+     */
+    do_action('rch_agent_retired', $post_id);
+
+    return true;
+}
+
+/**
+ * Bring back an agent retired by rch_retire_agent_post(): previous post status,
+ * sub-site re-enabled unless it was disabled before the agent was retired.
+ *
+ * @param  int $post_id Agent post ID.
+ * @return bool True when the agent was restored now.
+ */
+function rch_restore_retired_agent_post(int $post_id): bool
+{
+    global $wpdb;
+
+    if (! get_post_meta($post_id, '_rch_removed_from_rechat', true)) {
+        return false;
+    }
+
+    $prev_status = (string) get_post_meta($post_id, '_rch_retired_prev_status', true);
+    if ($prev_status === '' || in_array($prev_status, array('trash', 'auto-draft', 'inherit'), true)) {
+        $prev_status = 'publish';
+    }
+    $prev_site_enabled = (string) get_post_meta($post_id, '_rch_retired_prev_site_enabled', true);
+
+    $wpdb->update($wpdb->posts, array('post_status' => $prev_status), array('ID' => $post_id));
+    clean_post_cache($post_id);
+
+    if ($prev_site_enabled !== '0' && function_exists('rch_multisite_set_agent_site_enabled')) {
+        rch_multisite_set_agent_site_enabled($post_id, true);
+    }
+
+    delete_post_meta($post_id, '_rch_removed_from_rechat');
+    delete_post_meta($post_id, '_rch_retired_prev_status');
+    delete_post_meta($post_id, '_rch_retired_prev_site_enabled');
+    delete_post_meta($post_id, '_rch_missing_since');
+    delete_post_meta($post_id, '_rch_missing_count');
+
+    error_log('Rechat Plugin: Agent post ' . $post_id . ' is back in Rechat - restored (' . $prev_status . ') and its sub-site re-enabled.');
+
+    /**
+     * Fired after a retired agent came back in Rechat and was restored.
+     *
+     * @param int $post_id Agent post ID.
+     */
+    do_action('rch_agent_restored', $post_id);
+
+    return true;
+}
+
+/**
+ * Count / retire agents with a sub-site that are missing from the API response.
+ *
+ * @param  string[] $current_api_ids Rechat user IDs returned by this sync.
+ * @return array{pending:int, retired:int, aborted:string}
+ */
+function rch_retire_missing_agents(array $current_api_ids): array
+{
+    global $wpdb;
+
+    $result = array('pending' => 0, 'retired' => 0, 'aborted' => '');
+
+    if (empty($current_api_ids)) {
+        $result['aborted'] = 'the API returned no agents';
+        error_log('Rechat Plugin: Removed-agent check skipped - ' . $result['aborted'] . '.');
+        return $result;
+    }
+
+    // Synced agents (have a Rechat api_id) that own a sub-site and are not retired yet.
+    $rows = $wpdb->get_results(
+        "SELECT p.ID, pm.meta_value AS api_id
+         FROM {$wpdb->posts} p
+         INNER JOIN {$wpdb->postmeta} pm ON pm.post_id = p.ID AND pm.meta_key = 'api_id' AND pm.meta_value <> ''
+         INNER JOIN {$wpdb->postmeta} site ON site.post_id = p.ID AND site.meta_key = '_rch_agent_site_id' AND site.meta_value NOT IN ('', '0')
+         LEFT JOIN {$wpdb->postmeta} gone ON gone.post_id = p.ID AND gone.meta_key = '_rch_removed_from_rechat'
+         WHERE p.post_type = 'agents'
+           AND p.post_status NOT IN ('trash', 'auto-draft', 'inherit')
+           AND gone.meta_id IS NULL
+         GROUP BY p.ID"
+    );
+
+    $current = array_flip(array_map('strval', $current_api_ids));
+    $missing = array();
+    foreach ((array) $rows as $row) {
+        if (! isset($current[(string) $row->api_id])) {
+            $missing[] = (int) $row->ID;
+        }
+    }
+
+    if (empty($missing)) {
+        return $result;
+    }
+
+    $limit = max(5, (int) ceil(count($rows) * RCH_AGENT_RETIRE_MAX_RATIO));
+    if (count($missing) > $limit) {
+        $result['aborted'] = sprintf('%d of %d agents with a website are missing at once (limit %d)', count($missing), count($rows), $limit);
+        error_log('Rechat Plugin: Removed-agent check skipped - ' . $result['aborted'] . '. Check the Rechat connection / brand; nothing was archived.');
+        return $result;
+    }
+
+    $now = time();
+    foreach ($missing as $post_id) {
+        $since = (int) get_post_meta($post_id, '_rch_missing_since', true);
+        if ($since <= 0) {
+            $since = $now;
+            update_post_meta($post_id, '_rch_missing_since', $since);
+        }
+        $misses = (int) get_post_meta($post_id, '_rch_missing_count', true) + 1;
+        update_post_meta($post_id, '_rch_missing_count', $misses);
+
+        if ($misses >= RCH_AGENT_RETIRE_MIN_MISSES && ($now - $since) >= RCH_AGENT_RETIRE_MIN_HOURS * HOUR_IN_SECONDS) {
+            if (rch_retire_agent_post($post_id)) {
+                $result['retired']++;
+            }
+        } else {
+            $result['pending']++;
+        }
+    }
+
+    return $result;
+}
+
+/**
+ * Label retired agents in wp-admin → Agents.
+ */
+function rch_agent_removed_post_state($states, $post)
+{
+    if ($post instanceof WP_Post && $post->post_type === 'agents' && get_post_meta($post->ID, '_rch_removed_from_rechat', true)) {
+        $states['rch_removed'] = __('Removed from Rechat', 'rechat-plugin');
+    }
+    return $states;
+}
+add_filter('display_post_states', 'rch_agent_removed_post_state', 10, 2);
+
+/*******************************
  * Fetch and process data with pagination for regions and offices
  ******************************/
 function rch_fetch_and_process_brands($api_url_base, $access_token)
@@ -931,6 +1136,8 @@ function rch_process_agents_data($access_token, $api_url_base)
     $current_menu_order = $max_menu_order + 1;
     $agent_add_count = 0;
     $agent_update_count = 0;
+    $agent_restored_count = 0;
+    $agents_list_complete = true; // False when a page came back without data (partial list).
     $new_api_ids = []; // Array to store new API IDs
 
     do {
@@ -1068,6 +1275,16 @@ function rch_process_agents_data($access_token, $api_url_base)
                 if (isset($existing_api_ids[$api_id])) {
                     // Update existing post
                     $post_id = $existing_api_ids[$api_id];
+
+                    // Back in Rechat: clear the missing counter, and bring back an agent the
+                    // sync had retired (post status + sub-site) BEFORE rch_after_agent_synced
+                    // runs, so the multisite hook sees the site enabled again.
+                    delete_post_meta($post_id, '_rch_missing_since');
+                    delete_post_meta($post_id, '_rch_missing_count');
+                    if (rch_restore_retired_agent_post($post_id)) {
+                        $agent_restored_count++;
+                    }
+
                     $post_data = array(
                         'ID' => $post_id,
                         'post_title' => $full_name,
@@ -1122,6 +1339,7 @@ function rch_process_agents_data($access_token, $api_url_base)
             }
             $offset += $limit;
         } else {
+            $agents_list_complete = false;
             break;
         }
     } while (count($data['data']) === $limit);
@@ -1129,9 +1347,22 @@ function rch_process_agents_data($access_token, $api_url_base)
     // Delete outdated agents after processing
     rch_delete_outdated_posts('agents', $new_api_ids, 'api_id');
 
+    // Agents with a sub-site are skipped above: retire them (draft + archive site)
+    // once they have been missing from Rechat for consecutive syncs.
+    if ($agents_list_complete) {
+        $retire = rch_retire_missing_agents($new_api_ids);
+    } else {
+        $retire = array('pending' => 0, 'retired' => 0, 'aborted' => 'the agent list from the API was incomplete');
+        error_log('Rechat Plugin: Removed-agent check skipped - ' . $retire['aborted'] . '.');
+    }
+
     return array(
         'agent_add_count' => $agent_add_count,
         'agent_update_count' => $agent_update_count,
+        'agent_restored_count' => $agent_restored_count,
+        'agent_retired_count' => $retire['retired'],
+        'agent_pending_removal_count' => $retire['pending'],
+        'agent_removal_aborted' => $retire['aborted'],
     );
     } finally {
         $GLOBALS['rch_doing_agent_sync'] = false;
