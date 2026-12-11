@@ -1159,6 +1159,13 @@ function rch_process_agents_data($access_token, $api_url_base)
                 if ($api_id === '') {
                     continue;
                 }
+                // A user deleted in Rechat is soft-deleted (user.deleted_at set) and the
+                // brand's /users roster can keep returning it. Treat it as gone: it is
+                // left out of $new_api_ids, so the agent post is removed (no sub-site)
+                // or retired by rch_retire_missing_agents() (has a sub-site).
+                if (! empty($item['deleted_at']) || ! empty($item['user']['deleted_at'])) {
+                    continue;
+                }
                 $new_api_ids[] = $api_id;
 
                 $regions_for_agent = [];
