@@ -541,6 +541,20 @@ function rch_listing_share_rank_math()
     }
     $d = rch_listing_share_meta_data();
 
+    // Rank Math installed but its front end never loads (setup / account registration not
+    // finished): it prints no tags at all, and the plugin's auto meta stays off because an SEO
+    // plugin is "active". Print the listing's description, canonical and social tags ourselves.
+    if (function_exists('rank_math') && ! isset(rank_math()->frontend) && ! defined('WPSEO_VERSION')) {
+        add_action('wp_head', static function () use ($d) {
+            if ($d['description'] !== '') {
+                echo '<meta name="description" content="' . esc_attr($d['description']) . '" />' . "\n";
+            }
+            echo '<link rel="canonical" href="' . esc_url($d['url']) . '" />' . "\n";
+            rch_listing_share_print_social_tags();
+        }, 1);
+        return;
+    }
+
     add_filter('rank_math/frontend/title', static function () use ($d) {
         return $d['title'] . ' - ' . $d['site'];
     }, 99);
