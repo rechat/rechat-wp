@@ -1995,3 +1995,93 @@ html.rch-mt-modal-open {
         animation: none !important;
     }
 }
+
+/* ---------- Single listing page (mortgage-tools-listing-page.php) ---------- */
+
+/* "Est. payment $X/mo · Calculate" under the price; inherits the theme's text colour. */
+.rch-listing-est-payment {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    width: fit-content;
+    max-width: 100%;
+    margin: 6px 0 12px;
+    color: inherit;
+    font-size: 15px;
+    line-height: 1.4;
+    text-decoration: none;
+}
+
+.rch-listing-est-payment__icon {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    opacity: .7;
+}
+
+.rch-listing-est-payment__label {
+    opacity: .72;
+}
+
+.rch-listing-est-payment__value {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.rch-listing-est-payment__cta {
+    opacity: .8;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+}
+
+.rch-listing-est-payment:hover,
+.rch-listing-est-payment:focus {
+    color: inherit;
+    text-decoration: none;
+}
+
+.rch-listing-est-payment:hover .rch-listing-est-payment__cta,
+.rch-listing-est-payment:focus-visible .rch-listing-est-payment__cta {
+    opacity: 1;
+    text-decoration-thickness: 2px;
+}
+
+.rch-listing-est-payment:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+    border-radius: 2px;
+}
+
+/* Section: the heading sits in .facilities-in-single-houses so it takes the theme's section
+   rule + h2 style; the calculator stays outside it (themes style that class's ul/li). */
+.rch-listing-mortgage {
+    scroll-margin-top: 120px;
+}
+
+.rch-listing-mortgage:focus {
+    outline: none;
+}
+
+.rch-listing-mortgage__lede {
+    max-width: 62ch;
+    margin: 8px 0 0;
+    font-size: 1rem;
+    line-height: 1.6;
+    opacity: .75;
+}
+
+.rch-listing-mortgage .rch-mt--listing {
+    margin: 4px 0 32px;
+}
+
+/* Breakdown in tones of the brand colour instead of the multi-colour chart palette, so it sits
+   quietly on any listing page. Zero specificity: a theme can still set --rch-mt-c1..c5. */
+:where(.rch-mt--listing) {
+    --rch-mt-c1: var(--rch-mt-primary);
+    --rch-mt-c2: color-mix(in srgb, var(--rch-mt-primary) 68%, var(--rch-mt-surface));
+    --rch-mt-c3: color-mix(in srgb, var(--rch-mt-primary) 38%, var(--rch-mt-surface));
+    --rch-mt-c4: color-mix(in srgb, var(--rch-mt-primary) 22%, var(--rch-mt-surface));
+    --rch-mt-c5: color-mix(in srgb, var(--rch-mt-primary) 52%, var(--rch-mt-surface));
+}

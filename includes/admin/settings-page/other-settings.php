@@ -242,6 +242,46 @@ function rch_general_setting()
         'rch_country_state_section'
     );
 
+    // ── Listing page: mortgage calculator ────────────────────────────────
+    register_setting('general_settings', 'rch_listing_mortgage_calculator', array(
+        'type'              => 'string',
+        'default'           => '1',
+        'sanitize_callback' => static function ($value) {
+            return (string) $value === '1' ? '1' : '0';
+        },
+    ));
+
+    register_setting('general_settings', 'rch_listing_similar_homes', array(
+        'type'              => 'string',
+        'default'           => '1',
+        'sanitize_callback' => static function ($value) {
+            return (string) $value === '1' ? '1' : '0';
+        },
+    ));
+
+    add_settings_section(
+        'rch_listing_page_section',
+        __('Listing Page', 'rechat-plugin'),
+        '__return_false',
+        'general_settings'
+    );
+
+    add_settings_field(
+        'rch_listing_mortgage_calculator',
+        __('Mortgage calculator', 'rechat-plugin'),
+        'rch_render_listing_mortgage_calculator_field',
+        'general_settings',
+        'rch_listing_page_section'
+    );
+
+    add_settings_field(
+        'rch_listing_similar_homes',
+        __('More Homes Like This', 'rechat-plugin'),
+        'rch_render_listing_similar_homes_field',
+        'general_settings',
+        'rch_listing_page_section'
+    );
+
     // ── Lead form spam protection (CAPTCHA) ──────────────────────────────
     register_setting('general_settings', 'rch_lead_captcha_provider', array(
         'type'              => 'string',
@@ -294,6 +334,38 @@ function rch_general_setting()
 }
 
 add_action('admin_init', 'rch_general_setting');
+
+/**
+ * Checkbox: "More Homes Like This" row on single listing pages.
+ */
+function rch_render_listing_similar_homes_field()
+{
+    $on = (string) get_option('rch_listing_similar_homes', '1') !== '0';
+    ?>
+    <input type="hidden" name="rch_listing_similar_homes" value="0" />
+    <label>
+        <input type="checkbox" name="rch_listing_similar_homes" value="1" <?php checked($on); ?> />
+        <?php esc_html_e('Show “More Homes Like This” on listing pages', 'rechat-plugin'); ?>
+    </label>
+    <p class="description"><?php esc_html_e('Up to 8 homes for sale (or rentals, on a rental) near the listing, at a similar price, with about the same number of bedrooms. The search widens on its own when there are few nearby; the row is hidden when nothing matches. Results are kept for 6 hours.', 'rechat-plugin'); ?></p>
+    <?php
+}
+
+/**
+ * Checkbox: mortgage calculator + "Est. payment" on single listing pages.
+ */
+function rch_render_listing_mortgage_calculator_field()
+{
+    $on = (string) get_option('rch_listing_mortgage_calculator', '1') !== '0';
+    ?>
+    <input type="hidden" name="rch_listing_mortgage_calculator" value="0" />
+    <label>
+        <input type="checkbox" name="rch_listing_mortgage_calculator" value="1" <?php checked($on); ?> />
+        <?php esc_html_e('Show a payment calculator on listing pages', 'rechat-plugin'); ?>
+    </label>
+    <p class="description"><?php esc_html_e('Adds “Est. payment $…/mo” under the price and a Payment Calculator section after the features, prefilled with the list price, HOA fee and MLS tax. Hidden for rentals and for sold, expired or withdrawn listings. Its “Email me my estimate” leads use the default lead channel and tags, and are linked to the listing.', 'rechat-plugin'); ?></p>
+    <?php
+}
 
 /**
  * Section blurb for the boundary finder tool.

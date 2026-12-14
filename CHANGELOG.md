@@ -1,5 +1,33 @@
 # Changelog
 
+## 7.0.115
+
+- **Listing page: payment calculator.** Every listing page now shows "Est. payment $…/mo" under the
+  price and a **Payment Calculator** section after the features (before the listing agent). It is the
+  plugin's Mortgage Calculator, prefilled for the home: list price (the price slider runs from half to
+  one and a half times it), the listing's HOA fee converted to monthly, the MLS annual tax as the tax
+  rate when the listing has it, 20% down and this week's Freddie Mac average rate. The estimate under
+  the price follows what the visitor changes in the calculator. The breakdown chart uses shades of the
+  Rechat primary color so it sits quietly on any theme. **Email me my estimate** uses the listing-page
+  lead source and tags (on a sub-site the main site's when empty), and the lead is linked to the
+  listing (listing id + MLS number). Not shown on rentals or on sold, leased, expired, withdrawn,
+  cancelled or temporarily off-market listings.
+- **Listing page: More Homes Like This.** A full-width row at the end of every listing page with up
+  to 8 similar homes: same property type, price within 25%, one bedroom more or less, around the home.
+  When fewer than 4 are found the search widens (about 1.6, 4, then 12 miles; price up to 50%). The
+  home itself and MLS duplicates are left out, and the rest is ranked by price, distance, bedrooms,
+  size and subtype. On a rental the row shows rentals. Cards use the Rechat listing card markup, so
+  the site's own listing card styles apply. **See more homes** opens the Active Listings page centred
+  on the home with the price range and bedrooms filled in. The row loads after the page, results are
+  kept for 6 hours (no match: 1 hour; a failed Rechat request is not kept), and it stays hidden when
+  nothing matches.
+- **Settings:** both are on by default and can be turned off in **Rechat → General → Listing Page**.
+  Developer filters: `rch_listing_mortgage_calculator_enabled`, `rch_listing_mortgage_calculator_atts`,
+  `rch_listing_mortgage_context`, `rch_similar_listings_enabled`, `rch_similar_listings_search_body`,
+  `rch_similar_listings_score`, `rch_similar_listings_max`.
+- **Theme overrides:** no change needed. Both sections come from template parts that every override of
+  `listing-single-custom.php` already includes from the plugin (the features part and the modal part).
+
 ## 7.0.110
 
 - **Affordability tab: PMI in the payment breakdown.** The payment at the selected price is now

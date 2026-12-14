@@ -832,3 +832,12 @@ if ($has_subdivision || $has_school_district || $has_primary_school || $has_elem
         </ul>
     </div>
 <?php endif; ?>
+
+<?php
+/*
+ * Payment calculator (after the features, before the agents). Lives here because every theme
+ * override of listing-single-custom.php still includes this part from the plugin.
+ */
+if (function_exists('rch_listing_mortgage_section_html')) {
+    echo rch_listing_mortgage_section_html($listing_detail); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+}

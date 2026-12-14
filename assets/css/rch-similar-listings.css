@@ -1,0 +1,190 @@
+/**
+ * "More Homes Like This" (includes/load-listing/similar-listings.php).
+ * Cards use the SDK listing card markup: rechat.min.css and the theme's own
+ * .rechat-listing-card rules style them. This file only lays out the row.
+ */
+
+.rch-similar-wrap[hidden] {
+    display: none !important;
+}
+
+.rch-similar {
+    margin: 0 0 56px;
+}
+
+.rch-similar__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 24px;
+}
+
+.rch-similar__heading {
+    min-width: 0;
+}
+
+.rch-similar__heading h2 {
+    margin-bottom: 0;
+}
+
+.rch-similar__sub {
+    margin: 6px 0 0;
+    font-size: 1rem;
+    line-height: 1.5;
+    opacity: .72;
+}
+
+.rch-similar__actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.rch-similar__more {
+    color: inherit;
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+}
+
+.rch-similar__more:hover,
+.rch-similar__more:focus-visible {
+    color: inherit;
+    text-decoration-thickness: 2px;
+}
+
+.rch-similar__nav {
+    display: flex;
+    gap: 8px;
+}
+
+.rch-similar__nav[hidden] {
+    display: none;
+}
+
+.rch-similar__arrow {
+    display: inline-grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    transition: border-color .2s ease, opacity .2s ease;
+}
+
+.rch-similar__arrow:hover:not(:disabled) {
+    border-color: currentColor;
+}
+
+.rch-similar__arrow:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+.rch-similar__arrow:disabled {
+    opacity: .3;
+    cursor: default;
+}
+
+.rch-similar__arrow svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+}
+
+/* One row, scroll-snap: 4 cards on desktop, a peek of the next on smaller screens. */
+.rch-similar__track {
+    --rch-similar-gap: 24px;
+    --rch-similar-cols: 4;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - (var(--rch-similar-cols) - 1) * var(--rch-similar-gap)) / var(--rch-similar-cols));
+    gap: var(--rch-similar-gap);
+    margin: 24px 0 0;
+    padding: 0 0 4px;
+    list-style: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+}
+
+.rch-similar__track::-webkit-scrollbar {
+    display: none;
+}
+
+.rch-similar__item {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    scroll-snap-align: start;
+}
+
+.rch-similar__item::before,
+.rch-similar__item::marker {
+    content: none;
+}
+
+.rch-similar__item .listing-card__hyperlink {
+    display: block;
+    height: 100%;
+    color: inherit;
+    text-decoration: none;
+}
+
+.rch-similar__item .listing-card__hyperlink:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+}
+
+.rch-similar__item .rechat-listing-card {
+    height: 100%;
+}
+
+.rch-similar__item .rechat-listing-card__photo-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+@media (max-width: 1024px) {
+    .rch-similar__track {
+        --rch-similar-gap: 20px;
+        --rch-similar-cols: 2.4;
+    }
+}
+
+@media (max-width: 640px) {
+    .rch-similar {
+        margin-bottom: 40px;
+    }
+
+    .rch-similar__track {
+        --rch-similar-gap: 16px;
+        --rch-similar-cols: 1.25;
+    }
+}
+
+/* Touch screens swipe; the arrows are for mouse and keyboard. */
+@media (hover: none) {
+    .rch-similar__nav {
+        display: none !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rch-similar__track {
+        scroll-behavior: auto;
+    }
+}

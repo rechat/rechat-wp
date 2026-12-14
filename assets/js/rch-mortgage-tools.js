@@ -783,9 +783,34 @@
         });
     }
 
+    /* ---------- Single listing page ---------- */
+
+    /** "Est. payment" under the price follows the listing calculator; its link scrolls there. */
+    function initListingEstimate() {
+        var section = document.querySelector('[data-rch-listing-mortgage]');
+        var links = document.querySelectorAll('[data-rch-est-payment]');
+        if (!section || !links.length) { return; }
+
+        section.addEventListener('rch-mt:headline', function (e) {
+            var text = e.detail && e.detail.text;
+            if (!text) { return; }
+            document.querySelectorAll('[data-rch-est-payment-value]').forEach(function (el) { el.textContent = text; });
+        });
+
+        links.forEach(function (link) {
+            link.addEventListener('click', function (e) {
+                e.preventDefault();
+                section.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+                section.focus({ preventScroll: true }); // keyboard / screen reader users land on it
+                if (window.history && window.history.replaceState) { window.history.replaceState(null, '', '#rch-listing-mortgage'); }
+            });
+        });
+    }
+
     /* ---------- boot ---------- */
 
     function boot() {
+        initListingEstimate(); // before the tools: their first recalc fires rch-mt:headline
         document.querySelectorAll('[data-rch-mt-tabs]').forEach(initTabs);
         var tools = document.querySelectorAll('[data-rch-mt]');
         tools.forEach(function (el) {

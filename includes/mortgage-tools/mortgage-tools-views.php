@@ -69,13 +69,17 @@ function rch_mortgage_money_short($value)
  * @param string $field   data-field key (the slider is data-range-for the same key).
  * @param string $label
  * @param float  $value
- * @param array<string,mixed> $opts prefix, suffix, money (bool), hint, extra (html after value), range key
+ * @param array<string,mixed> $opts prefix, suffix, money (bool), hint, extra (html after value), range key,
+ *                                  range_values (array min, max, step: overrides the shared range)
  * @return string
  */
 function rch_mortgage_slider_field($uid, $field, $label, $value, array $opts = array())
 {
     $ranges = rch_mortgage_slider_ranges();
     $range  = $ranges[$opts['range'] ?? $field] ?? array(0, 100, 1);
+    if (! empty($opts['range_values']) && is_array($opts['range_values']) && count($opts['range_values']) === 3) {
+        $range = array_values($opts['range_values']);
+    }
     $money  = ! empty($opts['money']);
     $id     = $uid . '-' . $field;
     $hint   = (string) ($opts['hint'] ?? '');
@@ -160,15 +164,16 @@ function rch_mortgage_rate_field($uid, $rate, $rate_auto)
  *
  * @param string $uid
  * @param array<string,mixed> $a
+ * @param array<string,string> $help Help text per field (taxRate, insRate, pmiRate, hoa) replacing the default.
  * @return string
  */
-function rch_mortgage_costs_fields($uid, array $a)
+function rch_mortgage_costs_fields($uid, array $a, array $help = array())
 {
     $rows = array(
-        array('taxRate', __('Property tax', 'rechat-plugin'), $a['propertyTaxRate'], '%', __('per year, of the home price', 'rechat-plugin')),
-        array('insRate', __('Home insurance', 'rechat-plugin'), $a['insuranceRate'], '%', __('per year, of the home price', 'rechat-plugin')),
-        array('pmiRate', __('PMI', 'rechat-plugin'), $a['pmiRate'], '%', __('per year, of the loan · under 20% down', 'rechat-plugin')),
-        array('hoa', __('HOA fees', 'rechat-plugin'), $a['hoa'], '$', __('per month', 'rechat-plugin')),
+        array('taxRate', __('Property tax', 'rechat-plugin'), $a['propertyTaxRate'], '%', $help['taxRate'] ?? __('per year, of the home price', 'rechat-plugin')),
+        array('insRate', __('Home insurance', 'rechat-plugin'), $a['insuranceRate'], '%', $help['insRate'] ?? __('per year, of the home price', 'rechat-plugin')),
+        array('pmiRate', __('PMI', 'rechat-plugin'), $a['pmiRate'], '%', $help['pmiRate'] ?? __('per year, of the loan · under 20% down', 'rechat-plugin')),
+        array('hoa', __('HOA fees', 'rechat-plugin'), $a['hoa'], '$', $help['hoa'] ?? __('per month', 'rechat-plugin')),
     );
 
     ob_start();
@@ -355,6 +360,10 @@ function rch_render_mortgage_calculator($raw = array())
     ));
     $b = $am['breakdown'];
 
+    // Listing detail page (rch_listing_mortgage_section_html): price slider around the
+    // list price, field help naming the MLS source, listing id / MLS # on the lead.
+    $listing = isset($raw['listing']) && is_array($raw['listing']) ? $raw['listing'] : array();
+
     $config = array('rateAuto' => $rate_auto, 'tabValue' => __('%s/mo', 'rechat-plugin'));
 
     ob_start();
@@ -364,12 +373,12 @@ function rch_render_mortgage_calculator($raw = array())
         <div class="rch-mt__grid">
             <form class="rch-mt__inputs" onsubmit="return false;" aria-label="<?php esc_attr_e('Loan details', 'rechat-plugin'); ?>">
                 <?php
-                echo rch_mortgage_slider_field($uid, 'price', __('Home price', 'rechat-plugin'), $price, array('prefix' => '$', 'money' => true)); // phpcs:ignore WordPress.Security.EscapeOutput
+                echo rch_mortgage_slider_field($uid, 'price', __('Home price', 'rechat-plugin'), $price, array('prefix' => '$', 'money' => true, 'range_values' => $listing['priceRange'] ?? array(), 'hint' => (string) ($listing['priceHint'] ?? ''))); // phpcs:ignore WordPress.Security.EscapeOutput
                 $down_pct_input = '<span class="rch-mt-value rch-mt-value--pct"><input class="rch-mt-value__input" type="text" inputmode="decimal" autocomplete="off" data-field="downPct" aria-label="' . esc_attr__('Down payment percent', 'rechat-plugin') . '" value="' . esc_attr(rch_mortgage_input_value($down_pct)) . '" /><span class="rch-mt-value__affix" aria-hidden="true">%</span></span>';
                 echo rch_mortgage_slider_field($uid, 'down', __('Down payment', 'rechat-plugin'), $down, array('prefix' => '$', 'money' => true, 'range' => 'downPct', 'range_for' => 'downPct', 'range_value' => $down_pct, 'extra_before' => $down_pct_input)); // phpcs:ignore WordPress.Security.EscapeOutput
                 echo rch_mortgage_rate_field($uid, $rate, $rate_auto); // phpcs:ignore WordPress.Security.EscapeOutput
                 echo rch_mortgage_term_field($uid, $a['loanTerm']); // phpcs:ignore WordPress.Security.EscapeOutput
-                echo rch_mortgage_costs_fields($uid, $a); // phpcs:ignore WordPress.Security.EscapeOutput
+                echo rch_mortgage_costs_fields($uid, $a, (array) ($listing['help'] ?? array())); // phpcs:ignore WordPress.Security.EscapeOutput
                 ?>
             </form>
 
@@ -381,7 +390,7 @@ function rch_render_mortgage_calculator($raw = array())
                     <div><dt><?php esc_html_e('Payoff', 'rechat-plugin'); ?></dt><dd data-out="payoff"><?php echo esc_html(wp_date('M Y', strtotime('+' . $am['months'] . ' months'))); ?></dd></div>
                     <div data-row="pmiEnds"<?php echo $am['pmi_months'] > 0 ? '' : ' hidden'; ?>><dt><?php esc_html_e('PMI ends', 'rechat-plugin'); ?></dt><dd data-out="pmiEnds"><?php echo esc_html($am['pmi_months'] > 0 ? wp_date('M Y', strtotime('+' . $am['pmi_months'] . ' months')) : ''); ?></dd></div>
                 </dl>
-                <?php echo rch_mortgage_lead_cta_html($uid, $a, 'calculator'); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+                <?php echo rch_mortgage_lead_cta_html($uid, $a, 'calculator', $listing); // phpcs:ignore WordPress.Security.EscapeOutput ?>
             </div>
         </div>
 

@@ -164,6 +164,8 @@ Copy a template from the plugin's `templates/` folder into your theme at `wp-con
 
 ### Other automatic features
 
+- **Listing page payment calculator:** under the price, "Est. payment $…/mo" links to a **Payment Calculator** section after the features. It starts from the list price, the listing's HOA fee and (when the MLS has it) the annual tax, with 20% down and this week's Freddie Mac rate. Its **Email me my estimate** lead uses the listing-page lead source and tags and is linked to the listing. Hidden on rentals and on sold, expired or withdrawn listings.
+- **More Homes Like This:** at the end of every listing page, up to 8 homes for sale (rentals, on a rental) near the listing at a similar price with about the same number of bedrooms, as listing cards. The search widens on its own when there are few nearby; nothing found = no section. **See more homes** opens your Active Listings page around the home in the same price range. Results are kept for 6 hours.
 - **MLS short links:** `/mls/21191513` or `/NTREIS/21191513` redirects to the listing page.
 - **SEO:** meta description, canonical, Open Graph and Twitter tags, unless an SEO plugin (Yoast, Rank Math, etc.) is active.
 - **Schema:** structured data for agents, listings, breadcrumbs and the home page.
@@ -657,6 +659,8 @@ Site-wide options live on the **General**, **Local Logic & Maps**, **Import / Ex
 | --- | --- | --- |
 | Listings & location | Listing Display Mode | How agent pages show listings: Combined (default), Separate Sections (active and sold apart), Active Only, Sold Only |
 | Listings & location | Country, State / Province | Default search area for every listing block, shortcode and search bar. "Any" = no limit |
+| Listings & location | Listing Page: Mortgage calculator | Payment calculator + "Est. payment" on listing pages (on by default) |
+| Listings & location | Listing Page: More Homes Like This | Similar homes row at the end of listing pages (on by default) |
 | Listings & location | CAPTCHA | None (built-in anti-spam only), Cloudflare Turnstile, or Google reCAPTCHA v3. Needs both Site key and Secret key |
 | Listings & location | Find boundary ID | Type a neighborhood, city or ZIP, click **Copy ID**, paste into `filter_boundary_ids` |
 | Lead capture | Listing Page Lead Capture: Lead Source, Tags | Lead channel and tags for listing-page inquiries and `[rch_leads_form]` |

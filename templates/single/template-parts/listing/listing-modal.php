@@ -18,6 +18,14 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+/*
+ * "More Homes Like This" (full width, after the main layout). Lives here because every theme
+ * override of listing-single-custom.php still includes this part from the plugin.
+ */
+if (function_exists('rch_similar_listings_section_html')) {
+    echo rch_similar_listings_section_html(isset($listing_detail) ? $listing_detail : null); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+}
+
 // Ensure $listing_detail is available
 if (!isset($listing_detail) || !is_array($listing_detail)) {
     return;

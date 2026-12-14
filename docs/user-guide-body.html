@@ -294,6 +294,8 @@
 <p>Copy a template from the plugin's <code>templates/</code> folder into your theme at <code>wp-content/themes/&lt;theme&gt;/rechat/</code> and edit it there, e.g. <code>agents-single-custom.php</code>, <code>listing-single-custom.php</code>, <code>listing-not-found.php</code> (page shown when a listing is missing or Rechat is unreachable), <code>rch-agents-block-template.php</code>.</p>
 <h3 id="rch-guide-other-automatic-features">Other automatic features</h3>
 <ul>
+<li><strong>Listing page payment calculator:</strong> under the price, &quot;Est. payment $…/mo&quot; links to a <strong>Payment Calculator</strong> section after the features. It starts from the list price, the listing's HOA fee and (when the MLS has it) the annual tax, with 20% down and this week's Freddie Mac rate. Its <strong>Email me my estimate</strong> lead uses the listing-page lead source and tags and is linked to the listing. Hidden on rentals and on sold, expired or withdrawn listings.</li>
+<li><strong>More Homes Like This:</strong> at the end of every listing page, up to 8 homes for sale (rentals, on a rental) near the listing at a similar price with about the same number of bedrooms, as listing cards. The search widens on its own when there are few nearby; nothing found = no section. <strong>See more homes</strong> opens your Active Listings page around the home in the same price range. Results are kept for 6 hours.</li>
 <li><strong>MLS short links:</strong> <code>/mls/21191513</code> or <code>/NTREIS/21191513</code> redirects to the listing page.</li>
 <li><strong>SEO:</strong> meta description, canonical, Open Graph and Twitter tags, unless an SEO plugin (Yoast, Rank Math, etc.) is active.</li>
 <li><strong>Schema:</strong> structured data for agents, listings, breadcrumbs and the home page.</li>
@@ -2002,6 +2004,16 @@
 <td>Listings &amp; location</td>
 <td>Country, State / Province</td>
 <td>Default search area for every listing block, shortcode and search bar. &quot;Any&quot; = no limit</td>
+</tr>
+<tr>
+<td>Listings &amp; location</td>
+<td>Listing Page: Mortgage calculator</td>
+<td>Payment calculator + &quot;Est. payment&quot; on listing pages (on by default)</td>
+</tr>
+<tr>
+<td>Listings &amp; location</td>
+<td>Listing Page: More Homes Like This</td>
+<td>Similar homes row at the end of listing pages (on by default)</td>
 </tr>
 <tr>
 <td>Listings &amp; location</td>

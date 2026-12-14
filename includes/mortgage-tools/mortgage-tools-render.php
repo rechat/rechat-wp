@@ -241,9 +241,11 @@ function rch_mortgage_timeline_options()
  * @param string $uid
  * @param array<string,mixed> $a Normalized attributes.
  * @param string $tool calculator|affordability|rates
+ * @param array<string,mixed> $listing Listing page context: listingId, mlsNumber, assignee (see
+ *                                     rch_listing_mortgage_context()).
  * @return string
  */
-function rch_mortgage_lead_cta_html($uid, array $a, $tool = '')
+function rch_mortgage_lead_cta_html($uid, array $a, $tool = '', array $listing = array())
 {
     list($channel, $tags) = rch_mortgage_tool_lead_routing($a);
     $is_editor = rch_mortgage_is_editor_preview();
@@ -263,7 +265,7 @@ function rch_mortgage_lead_cta_html($uid, array $a, $tool = '')
     }
 
     $form_id  = $uid . '-lead';
-    $assignee = function_exists('rch_leads_form_resolve_assignee_email') ? rch_leads_form_resolve_assignee_email('') : '';
+    $assignee = function_exists('rch_leads_form_resolve_assignee_email') ? rch_leads_form_resolve_assignee_email((string) ($listing['assignee'] ?? '')) : '';
     $privacy  = trim((string) $a['privacyPolicyUrl']);
     if ($a['consentText'] !== '' && $privacy === '' && function_exists('get_privacy_policy_url')) {
         $privacy = (string) get_privacy_policy_url();
@@ -318,6 +320,8 @@ function rch_mortgage_lead_cta_html($uid, array $a, $tool = '')
                 <input type="hidden" name="tags_json" value="<?php echo esc_attr(wp_json_encode($tags)); ?>" />
                 <input type="hidden" name="referer_url" value="" data-rch-mt-referer />
                 <input type="hidden" name="inputs_json" value="" data-rch-mt-inputs />
+                <?php if (! empty($listing['listingId'])) : ?><input type="hidden" name="listing_id" value="<?php echo esc_attr((string) $listing['listingId']); ?>" /><?php endif; ?>
+                <?php if (! empty($listing['mlsNumber'])) : ?><input type="hidden" name="mlsid" value="<?php echo esc_attr((string) $listing['mlsNumber']); ?>" /><?php endif; ?>
 
                 <div class="rch-mt-modal__row">
                     <div class="rch-mt-modal__group">

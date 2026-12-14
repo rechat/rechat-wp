@@ -17,6 +17,13 @@ if (!defined('ABSPATH')) {
     <?php echo sanitize_text_field($listing_detail['formatted']['price']['text']); ?>
 </div>
 
+<?php
+// "Est. $X/mo" → payment calculator section (includes/mortgage-tools/mortgage-tools-listing-page.php).
+if (function_exists('rch_listing_mortgage_estimate_html')) {
+    echo rch_listing_mortgage_estimate_html($listing_detail); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+}
+?>
+
 <h1 class="rch-single-address">
     <?php
     // Check if address property exists

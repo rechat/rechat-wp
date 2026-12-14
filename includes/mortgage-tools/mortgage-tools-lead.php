@@ -275,6 +275,16 @@ function rch_ajax_mortgage_lead()
     if ($referer !== '') {
         $lead['referer_url'] = $referer;
     }
+    // Calculator on a listing detail page: attach the lead to that listing (same fields as
+    // the listing inquiry form). Off-market ids ("off-market-<post id>") do not exist in Rechat.
+    $listing_id = isset($_POST['listing_id']) ? sanitize_text_field(wp_unslash($_POST['listing_id'])) : '';
+    $mlsid      = isset($_POST['mlsid']) ? sanitize_text_field(wp_unslash($_POST['mlsid'])) : '';
+    if ($listing_id !== '' && strpos($listing_id, 'off-market-') !== 0) {
+        $lead['listing_id'] = $listing_id;
+    }
+    if ($mlsid !== '') {
+        $lead['mlsid'] = $mlsid;
+    }
     if ($assignee !== '') {
         $lead['assignees'] = array(array('email' => $assignee));
     }
