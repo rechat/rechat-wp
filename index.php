@@ -2,7 +2,7 @@
 /*
 Plugin Name: Rechat Plugin
 Description: Fetches and manages agent, offices, regions, and Listing data from Rechat.
-Version: 7.0.112
+Version: 7.0.113
 Author URI: https://rechat.com/
 Text Domain: rechat-plugin
 License: GPL-2.0-or-later
@@ -18,7 +18,7 @@ if (! defined('ABSPATH')) {
 // define required constants.
 define('RCH_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('RCH_PLUGIN_URL', plugin_dir_url(__FILE__));
-define('RCH_VERSION', '7.0.112');
+define('RCH_VERSION', '7.0.113');
 if (! function_exists('rch_is_localhost_environment')) {
     /**
      * True when site runs on local dev (localhost, 127.0.0.1, .local, .test, or WP_ENVIRONMENT_TYPE=local).
@@ -181,6 +181,7 @@ function rch_plugin_query_vars($vars)
 include RCH_PLUGIN_INCLUDES . 'front/enqueue-front.php';
 include RCH_PLUGIN_INCLUDES . 'schema/load-schema.php';
 include RCH_PLUGIN_INCLUDES . 'seo/auto-meta-tags.php';
+include RCH_PLUGIN_INCLUDES . 'listing-share/listing-share.php';
 include RCH_PLUGIN_INCLUDES . 'front/add-css-in-setting.php';
 if (is_multisite()) {
     require_once RCH_PLUGIN_INCLUDES . 'multisite/subsite-admin-context.php';

@@ -167,6 +167,11 @@ if ($house_id) {
                 ? home_url(user_trailingslashit($req_path))
                 : home_url('/listing-detail/');
 
+            // Share button + link-preview tags (title, Open Graph, Twitter) for this listing.
+            if (function_exists('rch_listing_share_set_current')) {
+                rch_listing_share_set_current($listing_detail, $GLOBALS['rch_listing_canonical_url']);
+            }
+
             // Check if the template exists in the child theme or theme's /rechat folder
             $theme_template = locate_template('rechat/listing-single-custom.php');
 

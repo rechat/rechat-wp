@@ -33,3 +33,10 @@ if (!defined('ABSPATH')) {
     }
     ?>
 </h1>
+
+<?php
+// Share button (text, email, WhatsApp, Facebook, copy link, native share sheet).
+if (function_exists('rch_listing_share_button_html')) {
+    echo rch_listing_share_button_html($listing_detail); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+}
+?>
