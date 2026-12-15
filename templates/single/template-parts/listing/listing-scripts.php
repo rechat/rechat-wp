@@ -72,25 +72,39 @@ $rch_listing_tags_json = wp_json_encode($rch_listing_tags);
 if (function_exists('rch_lead_antispam_enqueue_captcha')) {
     rch_lead_antispam_enqueue_captcha();
 }
+
+// Shared Rechat SDK handle (normally already printed in <head>). Never print a second SDK
+// <script>: it re-defines the custom elements and throws NotSupportedError.
+rch_register_rechat_sdk_assets();
+wp_enqueue_script('rechat-sdk-js');
+
 $rch_listing_ajax_url = admin_url('admin-ajax.php');
 ?>
 
-<script src="https://unpkg.com/@rechat/sdk@latest/dist/rechat.min.js"></script>
 <script>
     // Listing view tracking (analytics only). Wrapped so any SDK failure can never
     // break the lead form submit handler below.
-    try {
-        if (typeof Rechat !== 'undefined' && Rechat.Sdk) {
-            var sdk = new Rechat.Sdk({
-                tracker: { cookie: { name: 'rechat-sdk-tracker' } }
-            });
-            sdk.Leads.Tracker.capture({
-                listing_id: '<?php echo esc_js($listing_detail['id']); ?>'
-            });
+    (function () {
+        function trackListingView() {
+            try {
+                var sdk = new Rechat.Sdk({
+                    tracker: { cookie: { name: 'rechat-sdk-tracker' } }
+                });
+                sdk.Leads.Tracker.capture({
+                    listing_id: '<?php echo esc_js($listing_detail['id']); ?>'
+                });
+            } catch (e) {
+                if (window.console) { console.warn('Rechat tracker unavailable:', e); }
+            }
         }
-    } catch (e) {
-        if (window.console) { console.warn('Rechat tracker unavailable:', e); }
-    }
+
+        if (typeof Rechat !== 'undefined' && Rechat.Sdk) {
+            trackListingView();
+        } else {
+            // SDK deferred (optimization plugin) or printed in the footer.
+            window.addEventListener('load', trackListingView);
+        }
+    })();
 
     // Lead capture posts to the WordPress server (anti-spam) which forwards to Rechat.
     (function () {

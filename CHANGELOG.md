@@ -1,5 +1,15 @@
 # Changelog
 
+## 7.0.116
+
+- **Fixed: Rechat SDK loaded twice on agent, listing and Off Market pages.** The second copy stopped
+  with a console error (`NotSupportedError: … "rechat-login-button" has already been used with this
+  registry`) and was a wasted download. These pages now use the one shared script (`rechat-sdk-js`)
+  that the plugin already loads in the page head. Listing view tracking also waits for the SDK when
+  an optimization plugin defers it.
+- **Theme overrides:** agent page overrides that print their own `@rechat/sdk` `<script>` tag still
+  load it twice. Remove that tag from the theme template.
+
 ## 7.0.115
 
 - **Listing page: payment calculator.** Every listing page now shows "Est. payment $…/mo" under the

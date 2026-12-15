@@ -19,20 +19,16 @@ if (!defined('ABSPATH')) {
  * @param string $email Agent email for lead capture
  */
 function rch_enqueue_agent_single_scripts($email = '') {
-    // Enqueue Rechat SDK
-    wp_enqueue_script(
-        'rechat-sdk',
-        'https://unpkg.com/@rechat/sdk@' . RCH_RECHAT_SDK_VERSION . '/dist/rechat.min.js',
-        [],
-        null,
-        true
-    );
+    // Enqueue the shared Rechat SDK handle. Never enqueue the SDK under another handle:
+    // a second copy re-defines its custom elements and throws NotSupportedError.
+    rch_register_rechat_sdk_assets();
+    wp_enqueue_script('rechat-sdk-js');
 
     // Enqueue agent single page JavaScript for lead capture form
     wp_enqueue_script(
         'rch-agent-single',
         RCH_PLUGIN_ASSETS . 'js/rch-agent-single.js',
-        ['jquery', 'rechat-sdk'],
+        ['jquery', 'rechat-sdk-js'],
         RCH_VERSION,
         true
     );
@@ -43,7 +39,7 @@ function rch_enqueue_agent_single_scripts($email = '') {
     wp_enqueue_script(
         'rch-agent-single-empty-sections',
         RCH_PLUGIN_ASSETS . 'js/rch-agent-single-empty-sections.js',
-        ['rechat-sdk'],
+        ['rechat-sdk-js'],
         RCH_VERSION,
         true
     );
