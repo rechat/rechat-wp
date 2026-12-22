@@ -1685,9 +1685,10 @@ function rch_multisite_send_agent_site_editor_admin_notice(
  * @param  int  $agent_post_id     Agent post ID.
  * @param  int  $blog_id           Agent sub-site blog ID.
  * @param  bool $bypass_idempotency When false, no-op if `_rch_agent_site_editor_provisioned` is already `1`.
- * @return array{ok:bool,skipped?:bool,message?:string} `skipped` only when ok is true and nothing was done.
+ * @param  bool $notify_admins      Also send admins their copy (off for bulk runs: one per agent).
+ * @return array{ok:bool,skipped?:bool,emailed?:bool,message?:string} `skipped` only when ok is true and nothing was done.
  */
-function rch_multisite_sync_agent_site_editor(int $agent_post_id, int $blog_id, bool $bypass_idempotency): array
+function rch_multisite_sync_agent_site_editor(int $agent_post_id, int $blog_id, bool $bypass_idempotency, bool $notify_admins = true): array
 {
     if (! $bypass_idempotency && get_post_meta($agent_post_id, '_rch_agent_site_editor_provisioned', true) === '1') {
         return [
@@ -1749,16 +1750,13 @@ function rch_multisite_sync_agent_site_editor(int $agent_post_id, int $blog_id, 
         $treat_as_new   = false;
         $existing_user  = true;
 
-        // Only reset the password when we will actually email it — otherwise the
-        // agent would be locked out of a freshly-randomized password they never receive.
         if ($bypass_idempotency && rch_multisite_is_agent_credentials_email_enabled()) {
             $plain_pass = wp_generate_password(24, true, true);
-            wp_set_password($plain_pass, $uid);
             $treat_as_new  = true;
             $existing_user = false;
         }
 
-        rch_multisite_send_agent_site_editor_email(
+        $emailed = rch_multisite_send_agent_site_editor_email(
             $email,
             $agent_name,
             $login_url,
@@ -1766,22 +1764,33 @@ function rch_multisite_sync_agent_site_editor(int $agent_post_id, int $blog_id, 
             $existing_user,
             $final_login
         );
-        rch_multisite_send_agent_site_editor_admin_notice(
-            $agent_post_id,
-            $agent_name,
-            $email,
-            $final_login,
-            $login_url,
-            $site_url,
-            ! $treat_as_new
-        );
 
-        return [
-            'ok'      => true,
-            'message' => $bypass_idempotency
+        // Only reset the password once its email is on the way — otherwise the agent
+        // would be locked out by a freshly-randomized password they never receive.
+        if ($emailed && $plain_pass !== '') {
+            wp_set_password($plain_pass, $uid);
+        }
+
+        if ($notify_admins) {
+            rch_multisite_send_agent_site_editor_admin_notice(
+                $agent_post_id,
+                $agent_name,
+                $email,
+                $final_login,
+                $login_url,
+                $site_url,
+                ! $treat_as_new
+            );
+        }
+
+        return rch_multisite_agent_editor_sync_result(
+            $agent_post_id,
+            $emailed,
+            $bypass_idempotency
                 ? __('Editor access is set and login credentials were emailed to the agent.', 'rechat-plugin')
                 : __('Editor access is set for this site and instructions were emailed to the agent.', 'rechat-plugin'),
-        ];
+            __('Editor access is set.', 'rechat-plugin')
+        );
     }
 
     $password = wp_generate_password(24, true, true);
@@ -1826,7 +1835,7 @@ function rch_multisite_sync_agent_site_editor(int $agent_post_id, int $blog_id, 
 
     update_post_meta($agent_post_id, '_rch_agent_site_editor_provisioned', '1');
 
-    rch_multisite_send_agent_site_editor_email(
+    $emailed = rch_multisite_send_agent_site_editor_email(
         $email,
         $agent_name,
         $login_url,
@@ -1834,20 +1843,49 @@ function rch_multisite_sync_agent_site_editor(int $agent_post_id, int $blog_id, 
         false,
         $final_login
     );
-    rch_multisite_send_agent_site_editor_admin_notice(
-        $agent_post_id,
-        $agent_name,
-        $email,
-        $final_login,
-        $login_url,
-        $site_url,
-        false
-    );
 
-    return [
-        'ok'      => true,
-        'message' => __('A new editor account was created and login details were emailed to the agent.', 'rechat-plugin'),
-    ];
+    if ($notify_admins) {
+        rch_multisite_send_agent_site_editor_admin_notice(
+            $agent_post_id,
+            $agent_name,
+            $email,
+            $final_login,
+            $login_url,
+            $site_url,
+            false
+        );
+    }
+
+    return rch_multisite_agent_editor_sync_result(
+        $agent_post_id,
+        $emailed,
+        __('A new editor account was created and login details were emailed to the agent.', 'rechat-plugin'),
+        __('A new editor account was created.', 'rechat-plugin')
+    );
+}
+
+/**
+ * Result of a successful editor sync: says whether the login email really went out and remembers when.
+ *
+ * @param  int    $agent_post_id Agent post ID.
+ * @param  bool   $emailed       Whether the login email was sent.
+ * @param  string $emailed_text  Message when it was.
+ * @param  string $quiet_text    Message when it was not; the reason is added.
+ * @return array{ok:bool,emailed:bool,message:string}
+ */
+function rch_multisite_agent_editor_sync_result(int $agent_post_id, bool $emailed, string $emailed_text, string $quiet_text): array
+{
+    if ($emailed) {
+        update_post_meta($agent_post_id, '_rch_agent_login_emailed_at', time());
+
+        return ['ok' => true, 'emailed' => true, 'message' => $emailed_text];
+    }
+
+    $why = rch_multisite_is_agent_credentials_email_enabled()
+        ? __('The login email could not be sent. Check the email setup of this site.', 'rechat-plugin')
+        : __('No login email was sent because “Agent login emails” is off.', 'rechat-plugin');
+
+    return ['ok' => true, 'emailed' => false, 'message' => $quiet_text . ' ' . $why];
 }
 
 /**
@@ -1884,7 +1922,7 @@ function rch_multisite_maybe_provision_agent_site_editor(int $agent_post_id, int
  * @param  string $plain_pass     Empty if existing account.
  * @param  bool   $existing_user  Whether they already had a network account.
  * @param  string $username_label Username shown in the email body.
- * @return void
+ * @return bool                    False when login emails are off or the mail could not be sent.
  */
 function rch_multisite_send_agent_site_editor_email(
     string $to_email,
@@ -1893,11 +1931,11 @@ function rch_multisite_send_agent_site_editor_email(
     string $plain_pass,
     bool $existing_user,
     string $username_label
-): void {
+): bool {
     // Disabled by default. Admins enable this from the Multisite settings tab
     // only when they want WordPress credentials emailed to agents.
     if (! rch_multisite_is_agent_credentials_email_enabled()) {
-        return;
+        return false;
     }
 
     $main_id   = get_main_site_id();
@@ -1940,7 +1978,7 @@ function rch_multisite_send_agent_site_editor_email(
         );
     }
 
-    wp_mail($to_email, $subject, $body);
+    return (bool) wp_mail($to_email, $subject, $body);
 }
 
 /**
@@ -4229,4 +4267,5 @@ add_action('admin_init', 'rch_multisite_save_settings');
 
 require_once __DIR__ . '/agent-listing-scope.php';
 require_once __DIR__ . '/subsite-dedupe-cleanup.php';
+require_once __DIR__ . '/agent-login-emails.php';
 require_once __DIR__ . '/views/admin-tab.php';

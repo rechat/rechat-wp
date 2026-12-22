@@ -205,7 +205,7 @@ body { margin: 0; background: #f6f7f7; }
 <body>
 <main class="rch-guide">
 <h1 class="rch-guide__title">Rechat Plugin User Guide</h1>
-<p class="rch-guide__meta">Rechat plugin version 7.0.116</p>
+<p class="rch-guide__meta">Rechat plugin version 7.0.117</p>
 <nav class="rch-guide__toc" aria-label="Contents"><h2>Contents</h2><ol><li><a href="#rch-guide-overview">Overview</a></li><li><a href="#rch-guide-getting-started">Getting started</a></li><li><a href="#rch-guide-syncing">Syncing</a></li><li><a href="#rch-guide-listings-blocks-and-shortcodes">Listings, blocks and shortcodes</a></li><li><a href="#rch-guide-shortcode-attributes-reference">Shortcode attributes reference</a></li><li><a href="#rch-guide-multisite-agent-websites">Multisite agent websites</a></li><li><a href="#rch-guide-multisite-buttons-reference">Multisite buttons reference</a></li><li><a href="#rch-guide-settings-reference">Settings reference</a></li><li><a href="#rch-guide-troubleshooting">Troubleshooting</a></li></ol></nav>
 <div class="rch-guide__content">
 <h2 id="rch-guide-overview">Overview</h2>
@@ -1925,10 +1925,16 @@ body { margin: 0; background: #f6f7f7; }
 <h3 id="rch-guide-step-6-give-the-agent-access">Step 6 — Give the agent access</h3>
 <ol>
 <li>Turn on <strong>Agent login emails</strong> and <strong>Save Multisite Settings</strong>.</li>
-<li>Click <strong>Update editor</strong> in the agent's row (or <strong>Update editor user &amp; email</strong> on the agent screen). The agent gets the <strong>Agent</strong> role on their site and an email with login details. This resets their password.</li>
-<li>Turn <strong>Agent login emails</strong> off again.</li>
+<li>Send the logins:
+<ul>
+<li><strong>One agent:</strong> click <strong>Update editor</strong> in the agent's row (or <strong>Update editor user &amp; email</strong> on the agent screen).</li>
+<li><strong>Many agents:</strong> go to <strong>Users &amp; roles → Email logins to agents</strong>. Paste the agents' email addresses, or leave the box empty for every agent with an active site. Click <strong>Check who gets it</strong>, read the list, then click <strong>Send login emails</strong>. Keep the page open until it finishes. <strong>Stop</strong> ends it early; check again to send to the rest.</li>
+</ul>
+</li>
+<li>Turn <strong>Agent login emails</strong> off again. While it is on, every newly created agent site emails its agent.</li>
 </ol>
-<p>Agents can then edit their site content and the theme's Theme Setting page.</p>
+<p>Each agent gets the <strong>Agent</strong> role on their site and an email with their username, a new password and the login link. Any old password stops working. Agents can then edit their site content and the theme's Theme Setting page.</p>
+<p><strong>Before emailing many agents:</strong> send one first and check that it arrives and is not in spam. A host's built-in email often lands in spam and has a daily limit. If that happens, connect the site to an email service (SMTP) that is set up for the site's domain.</p>
 <h3 id="rch-guide-office-sites">Office sites</h3>
 <p>Same flow with <strong>Rechat → Office wizard</strong>: pick an office, map fields from the office profile (name, content, Office brand ID, address, phone), deploy. Differences: no testimonials, no editor user, no auto-setup for new office sites, and no refresh after sync.</p>
 <h2 id="rch-guide-multisite-buttons-reference">Multisite buttons reference</h2>
@@ -2026,6 +2032,10 @@ body { margin: 0; background: #f6f7f7; }
 <td>Gives each agent's WordPress user the Agent role on their site; copies missing API keys, brand color and map settings from the hub; turns on Local Content. Sends no email</td>
 </tr>
 <tr>
+<td><strong>Email logins to agents</strong></td>
+<td>Emails many agents their username, a new password and login link, one after the other. Works only while <strong>Agent login emails</strong> is on. <strong>Check who gets it</strong> lists who will and will not get one and sends nothing. Always leaves out agents without an active site or valid email, and network super admins. With the skip box ticked it also leaves out agents already emailed or signed in now. Stops after 3 failed emails in a row. Admins get no copies</td>
+</tr>
+<tr>
 <td><strong>Preview duplicate cleanup</strong></td>
 <td>Lists duplicate sites that cleanup would delete. Back up first: it can unlink duplicate hub agent posts even in preview</td>
 </tr>
@@ -2058,7 +2068,7 @@ body { margin: 0; background: #f6f7f7; }
 </tr>
 <tr>
 <td><strong>Update editor</strong> (agents only)</td>
-<td>Creates or links the agent's user with the Agent role. With login emails on, emails login details and resets the password</td>
+<td>Creates or links the agent's user with the Agent role. With login emails on, emails login details and resets the password. The date of the last login email shows under the button</td>
 </tr>
 </tbody>
 </table></div>
@@ -2402,7 +2412,7 @@ body { margin: 0; background: #f6f7f7; }
 </tr>
 <tr>
 <td>Agent never got a login</td>
-<td>Turn on Agent login emails, then <strong>Update editor</strong>; or have them use &quot;Lost password&quot;</td>
+<td>Turn on Agent login emails, then <strong>Update editor</strong>; or have them use &quot;Lost password&quot;. &quot;The login email could not be sent&quot; means the site's email setup is broken</td>
 </tr>
 <tr>
 <td>Testimonials won't sync to agent site</td>

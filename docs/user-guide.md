@@ -559,10 +559,14 @@ After a deploy:
 ### Step 6 — Give the agent access
 
 1. Turn on **Agent login emails** and **Save Multisite Settings**.
-2. Click **Update editor** in the agent's row (or **Update editor user & email** on the agent screen). The agent gets the **Agent** role on their site and an email with login details. This resets their password.
-3. Turn **Agent login emails** off again.
+2. Send the logins:
+   - **One agent:** click **Update editor** in the agent's row (or **Update editor user & email** on the agent screen).
+   - **Many agents:** go to **Users & roles → Email logins to agents**. Paste the agents' email addresses, or leave the box empty for every agent with an active site. Click **Check who gets it**, read the list, then click **Send login emails**. Keep the page open until it finishes. **Stop** ends it early; check again to send to the rest.
+3. Turn **Agent login emails** off again. While it is on, every newly created agent site emails its agent.
 
-Agents can then edit their site content and the theme's Theme Setting page.
+Each agent gets the **Agent** role on their site and an email with their username, a new password and the login link. Any old password stops working. Agents can then edit their site content and the theme's Theme Setting page.
+
+**Before emailing many agents:** send one first and check that it arrives and is not in spam. A host's built-in email often lands in spam and has a daily limit. If that happens, connect the site to an email service (SMTP) that is set up for the site's domain.
 
 ### Office sites
 
@@ -599,6 +603,7 @@ Every control on the hub's Multisite tab, Agent wizard, Office wizard and the Ag
 | **Apply to all agent sub-sites** | Forces the selected default theme on every agent site, ignoring per-agent choices |
 | **Apply to all office sub-sites** | Same for office sites |
 | **Reassign role for all agents** | Gives each agent's WordPress user the Agent role on their site; copies missing API keys, brand color and map settings from the hub; turns on Local Content. Sends no email |
+| **Email logins to agents** | Emails many agents their username, a new password and login link, one after the other. Works only while **Agent login emails** is on. **Check who gets it** lists who will and will not get one and sends nothing. Always leaves out agents without an active site or valid email, and network super admins. With the skip box ticked it also leaves out agents already emailed or signed in now. Stops after 3 failed emails in a row. Admins get no copies |
 | **Preview duplicate cleanup** | Lists duplicate sites that cleanup would delete. Back up first: it can unlink duplicate hub agent posts even in preview |
 | **Run cleanup (permanent)** | Permanently deletes duplicate sites (e.g. `jsmith2` when `jsmith` exists) and trashes duplicate hub agents. Cannot be undone. Two different agents with the same base slug look like duplicates, so check the preview |
 
@@ -609,7 +614,7 @@ Every control on the hub's Multisite tab, Agent wizard, Office wizard and the Ag
 | Theme for this sub-site | Per-site theme. Saves and switches at once ("Saved.") |
 | **Disable Site** | Archives the site. Visitors see "This site has been archived or suspended." Admin still works |
 | **Enable Site** | Unarchives the site, or creates it if missing |
-| **Update editor** (agents only) | Creates or links the agent's user with the Agent role. With login emails on, emails login details and resets the password |
+| **Update editor** (agents only) | Creates or links the agent's user with the Agent role. With login emails on, emails login details and resets the password. The date of the last login email shows under the button |
 
 ### Agent edit screen — Agent Site box
 
@@ -737,6 +742,6 @@ The **Agent** role is an Editor that can also open Rechat settings, list users a
 | Wizard shows "No theme options discovered" | Default theme for agent sub-sites is wrong, or the theme doesn't store settings in one option array. Save the theme's settings once on the hub, or add `rechat-agent-wizard.json` |
 | Deploy error "This agent has no linked sub-site" | Create the site first: Provision or Enable Site |
 | Agent site still shows old content after deploy | Purge the page cache for that site (office sites always need this) |
-| Agent never got a login | Turn on Agent login emails, then **Update editor**; or have them use "Lost password" |
+| Agent never got a login | Turn on Agent login emails, then **Update editor**; or have them use "Lost password". "The login email could not be sent" means the site's email setup is broken |
 | Testimonials won't sync to agent site | The agent site's theme must have a Testimonial post type |
 | Agent site says "archived or suspended" | Click **Enable Site** in the status table |

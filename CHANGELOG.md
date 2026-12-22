@@ -1,5 +1,17 @@
 # Changelog
 
+## 7.0.117
+
+- **New: email logins to many agents at once.** **Rechat → Multisite → Users & roles → Email logins to
+  agents** emails every agent, or only the addresses you paste, their username, a new password and the
+  login link for their own site. **Check who gets it** lists who will and will not get one before
+  anything is sent. Emails go out one by one with progress and a **Stop** button, and a second run skips
+  agents already emailed. Network super admins and agents without an active site or valid email are
+  always left out. The run stops after 3 failed emails in a row. Needs **Agent login emails** on.
+- **Agent site status** shows when each agent was last emailed their login.
+- **Fixed: "Update editor" said the login was emailed when it was not** (login emails off, or the mail
+  could not be sent). An agent's password now changes only once the email has gone out.
+
 ## 7.0.116
 
 - **Fixed: Rechat SDK loaded twice on agent, listing and Off Market pages.** The second copy stopped

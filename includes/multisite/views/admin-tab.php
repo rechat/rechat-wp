@@ -29,6 +29,7 @@ function rch_multisite_render_admin_tab(): void
     $bulk_theme_nonce   = wp_create_nonce('rch_multisite_bulk_theme');
     $row_theme_nonce   = wp_create_nonce('rch_multisite_row_theme');
     $reassign_roles_nonce = wp_create_nonce('rch_multisite_reassign_agent_roles');
+    $login_emails_nonce   = wp_create_nonce('rch_multisite_login_emails');
     $resync_themes_nonce   = wp_create_nonce('rch_multisite_resync_themes');
     $fix_themes_nonce      = wp_create_nonce('rch_multisite_fix_themes');
     $migrate_urls_nonce    = wp_create_nonce('rch_multisite_migrate_agent_urls');
@@ -647,6 +648,48 @@ function rch_multisite_render_admin_tab(): void
                 </div>
             </div>
 
+            <div class="rch-action" id="rch-login-emails">
+                <div class="rch-action__icon"><span class="dashicons dashicons-email-alt" aria-hidden="true"></span></div>
+                <div class="rch-action__main">
+                    <h4 class="rch-action__title"><?php esc_html_e('Email logins to agents', 'rechat-plugin'); ?></h4>
+                    <p class="rch-action__desc">
+                        <?php esc_html_e('Emails each agent a username, a new password and the login link for their own site. Creates the account if it is missing. Checking the list sends nothing.', 'rechat-plugin'); ?>
+                    </p>
+                    <?php if ($send_agent_creds) : ?>
+                        <p>
+                            <label for="rch-login-emails-only"><strong><?php esc_html_e('Only these agents (optional)', 'rechat-plugin'); ?></strong></label>
+                            <textarea id="rch-login-emails-only" class="large-text" rows="3" aria-describedby="rch-login-emails-only-help"></textarea>
+                            <span class="description" id="rch-login-emails-only-help"><?php esc_html_e('Paste agent email addresses. Leave empty for every agent with an active site.', 'rechat-plugin'); ?></span>
+                        </p>
+                        <p>
+                            <label>
+                                <input type="checkbox" id="rch-login-emails-skip" checked>
+                                <?php esc_html_e('Skip agents who already got a login email or are signed in now', 'rechat-plugin'); ?>
+                            </label>
+                        </p>
+                    <?php else : ?>
+                        <p class="rch-action__desc">
+                            <strong><?php esc_html_e('To use this, turn on “Agent login emails” in Network settings above and save.', 'rechat-plugin'); ?></strong>
+                        </p>
+                    <?php endif; ?>
+                    <div class="rch-action__foot">
+                        <button
+                            id="rch-login-emails-check-btn"
+                            type="button"
+                            class="button"
+                            data-nonce="<?php echo esc_attr($login_emails_nonce); ?>"
+                            <?php disabled(! $send_agent_creds); ?>
+                        >
+                            <?php esc_html_e('Check who gets it', 'rechat-plugin'); ?>
+                        </button>
+                        <button id="rch-login-emails-send-btn" type="button" class="button button-primary" style="display:none;"></button>
+                        <button id="rch-login-emails-stop-btn" type="button" class="button" style="display:none;"><?php esc_html_e('Stop', 'rechat-plugin'); ?></button>
+                        <span class="spinner"></span>
+                    </div>
+                    <div class="rch-action__result" aria-live="polite"></div>
+                </div>
+            </div>
+
         </div>
 
         <?php /* ── Danger zone ──────────────────────────────────────────── */ ?>
@@ -691,7 +734,7 @@ function rch_multisite_render_admin_tab(): void
             </div>
             <div class="rch-card__body">
                 <p class="description" style="margin-top:0;max-width:900px;">
-                    <?php esc_html_e('Override the network default theme per agent in the Theme column — changes apply immediately if the site exists, otherwise on creation. “Update editor” creates or re-adds the WordPress user from the agent email, ensures the correct role, and re-sends the login email (no duplicate users). To change roles without emailing everyone, use “Reassign agent roles” above.', 'rechat-plugin'); ?>
+                    <?php esc_html_e('Override the network default theme per agent in the Theme column — changes apply immediately if the site exists, otherwise on creation. “Update editor” creates or re-adds the WordPress user from the agent email, ensures the correct role, and re-sends the login email (no duplicate users). To change roles without emailing everyone, use “Reassign agent roles” above. To email many agents at once, use “Email logins to agents” above.', 'rechat-plugin'); ?>
                 </p>
 
                 <?php if (empty($agents)) : ?>
@@ -818,7 +861,13 @@ function rch_multisite_render_admin_tab(): void
                                             >
                                                 <?php esc_html_e('Update editor', 'rechat-plugin'); ?>
                                             </button>
-                                            <span class="rch-reprovision-editor-feedback" style="display:block;margin-top:4px;font-size:12px;color:#646970;" aria-live="polite"></span>
+                                            <span class="rch-reprovision-editor-feedback" style="display:block;margin-top:4px;font-size:12px;color:#646970;" aria-live="polite"><?php
+                                                $emailed_at = (int) get_post_meta($agent->ID, '_rch_agent_login_emailed_at', true);
+                                                if ($emailed_at) {
+                                                    /* translators: %s: date */
+                                                    echo esc_html(sprintf(__('Login emailed %s', 'rechat-plugin'), wp_date(get_option('date_format'), $emailed_at)));
+                                                }
+                                            ?></span>
                                         <?php else : ?>
                                             —
                                         <?php endif; ?>
@@ -982,7 +1031,18 @@ function rch_multisite_render_admin_tab(): void
             disable: <?php echo wp_json_encode(__('Disable Site', 'rechat-plugin')); ?>,
             active:  <?php echo wp_json_encode(__('Active', 'rechat-plugin')); ?>,
             disabled:<?php echo wp_json_encode(__('Disabled', 'rechat-plugin')); ?>,
-            sending: <?php echo wp_json_encode(__('Sending…', 'rechat-plugin')); ?>
+            sending: <?php echo wp_json_encode(__('Sending…', 'rechat-plugin')); ?>,
+            /* translators: %d: number of agents */
+            loginSend:    <?php echo wp_json_encode(__('Send login emails (%d)', 'rechat-plugin')); ?>,
+            /* translators: %d: number of agents */
+            loginConfirm: <?php echo wp_json_encode(__('Send login emails now? Agents: %d. Each one gets a new password and any old password stops working. This cannot be undone.', 'rechat-plugin')); ?>,
+            /* translators: 1: current number, 2: total, 3: agent name */
+            loginNow:     <?php echo wp_json_encode(__('Sending %1$d of %2$d: %3$s. Keep this page open.', 'rechat-plugin')); ?>,
+            /* translators: 1: emails sent, 2: total */
+            loginSent:    <?php echo wp_json_encode(__('Login emails sent: %1$d of %2$d.', 'rechat-plugin')); ?>,
+            loginStopped: <?php echo wp_json_encode(__('Stopped before the end. To send to the rest, check again with the skip box ticked.', 'rechat-plugin')); ?>,
+            loginBroken:  <?php echo wp_json_encode(__('Stopped after 3 failures in a row. Fix the email setup of this site, then check again with the skip box ticked to send to the rest.', 'rechat-plugin')); ?>,
+            loginOff:     <?php echo wp_json_encode(__('Turn “Agent login emails” off again if new agents should not be emailed automatically.', 'rechat-plugin')); ?>
         };
 
         function renderResult($result, response) {
@@ -1078,6 +1138,117 @@ function rch_multisite_render_admin_tab(): void
         $('#rch-multisite-reassign-agent-roles-btn').on('click', function () {
             rchRunAction($(this), 'rch_multisite_reassign_agent_site_user_roles');
         });
+
+        // ── Email logins to agents: check the list, then send one by one ───────
+        (function () {
+            var $card   = $('#rch-login-emails');
+            var $inputs = $card.find('textarea, input');
+            var $check  = $('#rch-login-emails-check-btn');
+            var $send   = $('#rch-login-emails-send-btn');
+            var $stop   = $('#rch-login-emails-stop-btn');
+            var $result = $card.find('.rch-action__result');
+            var agents  = [];
+            var sending = false;
+
+            function post(action, data) {
+                return $.post(ajaxurl, $.extend({
+                    action:    action,
+                    _nonce:    $check.data('nonce'),
+                    skip_done: $('#rch-login-emails-skip').prop('checked') ? 1 : 0
+                }, data));
+            }
+
+            function busy(on) {
+                $card.find('.spinner').toggleClass('is-active', on);
+                $check.add($inputs).prop('disabled', on);
+            }
+
+            // A checked list only counts for the options it was checked with.
+            $inputs.on('input change', function () {
+                agents = [];
+                $send.hide();
+                $result.empty();
+            });
+
+            $check.on('click', function () {
+                agents = [];
+                $send.hide();
+                busy(true);
+
+                post('rch_multisite_login_emails_check', { only: $('#rch-login-emails-only').val() })
+                    .done(function (response) {
+                        if (renderResult($result, response)) {
+                            agents = response.data.agents;
+                            $send.text(STR.loginSend.replace('%d', agents.length)).toggle(agents.length > 0);
+                        }
+                    })
+                    .fail(function () { renderResult($result, { data: STR.failed }); })
+                    .always(function () { busy(false); });
+            });
+
+            $send.on('click', function () {
+                var queue  = agents;
+                var sent   = 0;
+                var failed = 0; // in a row
+                var notes  = [];
+
+                if (! window.confirm(STR.loginConfirm.replace('%d', queue.length))) {
+                    return;
+                }
+
+                agents  = [];
+                sending = true;
+                $send.hide();
+                $stop.prop('disabled', false).show();
+                busy(true);
+
+                (function next(i) {
+                    var agent = queue[i];
+
+                    if (! agent || ! sending || failed === 3) {
+                        sending = false;
+                        $stop.hide();
+                        busy(false);
+                        renderResult($result, { success: true, data: {
+                            message: STR.loginSent.replace('%1$d', sent).replace('%2$d', queue.length),
+                            detail:  failed === 3 ? STR.loginBroken : (agent ? STR.loginStopped : STR.loginOff),
+                            errors:  notes
+                        } });
+                        $result.find('.notice').toggleClass('notice-success', ! notes.length).toggleClass('notice-warning', notes.length > 0);
+                        return;
+                    }
+
+                    $result.html(STR.loginNow.replace('%1$d', i + 1).replace('%2$d', queue.length).replace('%3$s', function () { return agent.name; }));
+
+                    post('rch_multisite_login_emails_send', { post_id: agent.id })
+                        .done(function (response) {
+                            if (response.success && response.data.sent) {
+                                sent++;
+                                failed = 0;
+                            } else if (response.success) {
+                                notes.push(agent.name + ': ' + response.data.note);
+                            } else {
+                                notes.push(agent.name + ': ' + (response.data || STR.error));
+                                failed++;
+                            }
+                        })
+                        .fail(function () {
+                            notes.push(agent.name + ': ' + STR.failed);
+                            failed++;
+                        })
+                        .always(function () { next(i + 1); });
+                }(0));
+            });
+
+            $stop.on('click', function () {
+                sending = false;
+                $stop.prop('disabled', true);
+            });
+
+            $(window).on('beforeunload', function () {
+                return sending ? STR.loginStopped : undefined;
+            });
+        }());
 
         // ── Danger zone: duplicate cleanup ─────────────────────────────────────
         $('#rch-multisite-dedupe-preview-btn').on('click', function () {
