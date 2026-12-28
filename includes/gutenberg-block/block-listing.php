@@ -174,6 +174,10 @@ function rch_rest_boundary_states(WP_REST_Request $request)
  * Returns `{ options: [{ label, value }] }` where `label` is the boundary title and
  * `value` is the boundary UUID (fed into filter_boundary_ids on <rechat-listings>).
  *
+ * Results stay inside `country` / `state` when given (the block's own selects); an empty value
+ * falls back to the General Settings country / state, as on the front end. The General Settings
+ * state only applies inside its own country.
+ *
  * @param WP_REST_Request $request Request.
  * @return WP_REST_Response|WP_Error
  */
@@ -193,7 +197,20 @@ function rch_rest_boundary_search(WP_REST_Request $request)
         $limit = 5;
     }
 
-    $res = rch_rechat_public_api_get('boundaries/search', array('q' => $q, 'limit' => $limit));
+    $scope = rch_apply_listing_boundary_site_defaults(array(
+        'filter_boundary_country' => strtoupper(trim((string) $request->get_param('country'))),
+        'filter_boundary_state'   => trim((string) $request->get_param('state')),
+    ));
+
+    $params = array('q' => $q, 'limit' => $limit);
+    if ($scope['filter_boundary_country'] !== '') {
+        $params['country'] = $scope['filter_boundary_country'];
+    }
+    if ($scope['filter_boundary_state'] !== '') {
+        $params['state'] = $scope['filter_boundary_state'];
+    }
+
+    $res = rch_rechat_public_api_get('boundaries/search', $params);
     if (empty($res['success']) || ! is_array($res['data'])) {
         return rest_ensure_response(array('options' => array()));
     }
@@ -268,6 +285,20 @@ function rch_register_listing_block_boundary_rest_routes()
                 'limit' => array(
                     'required' => false,
                     'type'     => 'integer',
+                ),
+                'country' => array(
+                    'required'          => false,
+                    'type'              => 'string',
+                    'sanitize_callback' => static function ($param) {
+                        return sanitize_text_field((string) $param);
+                    },
+                ),
+                'state' => array(
+                    'required'          => false,
+                    'type'              => 'string',
+                    'sanitize_callback' => static function ($param) {
+                        return sanitize_text_field((string) $param);
+                    },
                 ),
             ),
         )

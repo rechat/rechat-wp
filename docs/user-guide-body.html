@@ -211,6 +211,11 @@
 <td>Testimonials from Rechat</td>
 </tr>
 <tr>
+<td>Client Deals</td>
+<td><code>[rch_deals]</code></td>
+<td>Signed-in clients see their deals and download shared documents</td>
+</tr>
+<tr>
 <td>Off Market Block</td>
 <td><code>[rch_off_market]</code></td>
 <td>Your manual Off Market listings</td>
@@ -267,6 +272,16 @@
 </ol>
 <p>On the affordability tab, <strong>Find homes in my budget</strong> opens your Active Listings page filtered to the price the visitor picked (set the page under <strong>Find homes in my budget → Active Listings page</strong>, or leave it empty to find it automatically), and <strong>Help me find a home</strong> opens the lead form. On the calculator tab, <strong>Email me my estimate</strong> saves the lead and emails the visitor the estimate with tips to lower the payment; the email goes out through Rechat from the account connected under <strong>Rechat → Connect</strong>, so keep that connection active. The email shows that account as the sender; authenticate its email domain in Rechat (Email Authentication DNS records) or mail providers may put it in spam.</p>
 <p>Leads from these tools carry the visitor's numbers in the lead note, for example &quot;home price $600,000, down payment $60,000 (10%), 15-year at 6.54%, est. monthly payment $5,666&quot;. On an agent sub-site the lead goes to that agent, the same as the Leads Form block. Colours follow the Rechat <strong>primary color</strong>; a theme can change any <code>--rch-mt-*</code> CSS variable.</p>
+<h3 id="rch-guide-add-a-client-deals-page">Add a client deals page</h3>
+<p>Clients sign in with Google, Facebook or an email link, see the deals they are on, and download the documents their agent shared with them in Rechat.</p>
+<ol>
+<li>Create a page, e.g. <strong>My Deals</strong> at <code>/my-deals/</code>, and add it to your menu.</li>
+<li>Add the <strong>Client Deals</strong> block, or a Shortcode block with <code>[rch_deals]</code>.</li>
+<li>Optional: set a title, the text for signed-out visitors and the message for clients without deals.</li>
+<li>Publish, open the page in a private window and check that the <strong>Sign in</strong> button shows.</li>
+</ol>
+<p>Sign-in needs your domain on a Rechat portal. On a single site this happens by itself on every sync; on a multisite use <strong>Rechat → Settings → Portal Log → Run now</strong>. If the domain is missing, admins see a notice on the page.</p>
+<p>Clients only see deals where they are the buyer, seller, tenant or landlord, and only the files shared with them. To link to one deal, add its ID to the address: <code>/my-deals/?deal_id=DEAL-ID</code>.</p>
 <h3 id="rch-guide-common-shortcode-examples">Common shortcode examples</h3>
 <pre><code class="language-text">[listings listing_statuses=&quot;Active&quot; property_types=&quot;Residential&quot; own_listing=&quot;true&quot; sort_by=&quot;-price&quot;]
 [rch_latest_listings display_type=&quot;swiper&quot; listing_statuses=&quot;Active&quot; limit=&quot;8&quot; navigation=&quot;true&quot;]
@@ -275,6 +290,7 @@
 [rch_leads_form form_title=&quot;Contact Us&quot; tags=&quot;Website,Buyer&quot; show_note=&quot;false&quot;]
 [rch_testimonials title=&quot;What our clients say&quot; limit=&quot;6&quot; load_more=&quot;false&quot;]
 [rch_testimonials agent_id=&quot;bbfa3a63-2fa0-4164-88e2-143e6ac6f9a0&quot; limit=&quot;6&quot;]
+[rch_deals title=&quot;My Deals&quot; empty_message=&quot;Your agent has not added you to a deal yet.&quot;]
 [rch_off_market status=&quot;sold&quot; display_type=&quot;swiper&quot; columns=&quot;3&quot; autoplay=&quot;true&quot;]
 [rch_realscout_home_value title=&quot;What's my home worth?&quot; subtitle=&quot;Get a free instant estimate&quot;]
 [rch_mortgage_calculator home_price=&quot;650000&quot; down_payment_percent=&quot;10&quot; lead_channel=&quot;CHANNEL-ID&quot; tags=&quot;Mortgage,Website&quot;]
@@ -1282,6 +1298,50 @@
 </tbody>
 </table></div>
 <p>The <strong>Testimonials Block</strong> has the same filter: pick the agent in the <strong>Agent</strong> field.</p>
+<h3 id="rch-guide-rchdeals-attributes">[rch_deals] attributes</h3>
+<p>A signed-in client's deals and shared documents. See <strong>Add a client deals page</strong>.</p>
+<div class="rch-guide__table"><table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Values</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>title</code></td>
+<td>Text</td>
+<td>empty</td>
+<td>Heading; replaces the built-in &quot;Deals&quot; heading</td>
+</tr>
+<tr>
+<td><code>signin_text</code></td>
+<td>Text</td>
+<td>A short sign-in invitation</td>
+<td>Text above the Sign in button</td>
+</tr>
+<tr>
+<td><code>empty_message</code></td>
+<td>Text</td>
+<td><code>No deals yet</code></td>
+<td>Shown when the client has no deals</td>
+</tr>
+<tr>
+<td><code>color_mode</code></td>
+<td><code>light</code>, <code>dark</code></td>
+<td>General tab setting</td>
+<td>Light or dark for this shortcode only</td>
+</tr>
+<tr>
+<td><code>deal_id</code></td>
+<td>A Rechat deal ID</td>
+<td>empty</td>
+<td>Opens that deal directly instead of the list</td>
+</tr>
+</tbody>
+</table></div>
 <h3 id="rch-guide-rchoffmarket-attributes">[rch_off_market] attributes</h3>
 <p>Your hand-entered Off Market listings (WP Admin → Off Market).</p>
 <div class="rch-guide__table"><table>

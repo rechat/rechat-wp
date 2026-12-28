@@ -1,5 +1,22 @@
 # Changelog
 
+## 7.0.118
+
+- **Fixed: the Listing block's place search ignored the country and state.** It now lists only places
+  inside the block's boundary country / state, which default to the ones in General Settings. The
+  boundary finder in General Settings follows the saved country / state too.
+- **Fixed: listings set to another country got the General Settings state.** A Listing block or
+  `[listings]` shortcode set to Canada with state "Any" was sent as Canada + California on a site whose
+  default is US / California, so nothing matched. The default state is now added only inside its own
+  country.
+- **New: Client Deals.** The **Client Deals** block and `[rch_deals]` shortcode let a brokerage's clients
+  sign in (Google, Facebook or an email link), see the deals they are on and download the documents
+  their agent shared with them. Built on the Rechat SDK `<rechat-deals>` component, with a sign-in
+  prompt, "Signed in as …" bar, sign out, and a clear message when loading fails. `?deal_id=<UUID>`
+  opens one deal. Admins see a notice when the domain has no Rechat portal or the SDK has no Deals.
+- **Requires a Rechat SDK build with Deals:** `2.9.2-alpha` or newer (the `alpha` tag since 2026-12-15).
+  `2.9.1-alpha` and the stable `2.8.0` do not have it.
+
 ## 7.0.117
 
 - **New: email logins to many agents at once.** **Rechat → Multisite → Users & roles → Email logins to

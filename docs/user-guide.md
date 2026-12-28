@@ -97,6 +97,7 @@ Add Rechat content to any page with a Gutenberg block (Widgets category) or a sh
 | (none) | `[rch_search_listing_form]` | Search bar that sends visitors to your listings page |
 | Leads Form Block | `[rch_leads_form]` | Contact form that creates a lead in Rechat |
 | Testimonials Block | `[rch_testimonials]` | Testimonials from Rechat |
+| Client Deals | `[rch_deals]` | Signed-in clients see their deals and download shared documents |
 | Off Market Block | `[rch_off_market]` | Your manual Off Market listings |
 | Mortgage Calculator | `[rch_mortgage_calculator]` | Monthly payment, breakdown, amortization, lead popup |
 | Affordability Calculator | `[rch_affordability_calculator]` | How much house a visitor can afford (36% / 43% debt-to-income) |
@@ -130,6 +131,19 @@ On the affordability tab, **Find homes in my budget** opens your Active Listings
 
 Leads from these tools carry the visitor's numbers in the lead note, for example "home price $600,000, down payment $60,000 (10%), 15-year at 6.54%, est. monthly payment $5,666". On an agent sub-site the lead goes to that agent, the same as the Leads Form block. Colours follow the Rechat **primary color**; a theme can change any `--rch-mt-*` CSS variable.
 
+### Add a client deals page
+
+Clients sign in with Google, Facebook or an email link, see the deals they are on, and download the documents their agent shared with them in Rechat.
+
+1. Create a page, e.g. **My Deals** at `/my-deals/`, and add it to your menu.
+2. Add the **Client Deals** block, or a Shortcode block with `[rch_deals]`.
+3. Optional: set a title, the text for signed-out visitors and the message for clients without deals.
+4. Publish, open the page in a private window and check that the **Sign in** button shows.
+
+Sign-in needs your domain on a Rechat portal. On a single site this happens by itself on every sync; on a multisite use **Rechat → Settings → Portal Log → Run now**. If the domain is missing, admins see a notice on the page.
+
+Clients only see deals where they are the buyer, seller, tenant or landlord, and only the files shared with them. To link to one deal, add its ID to the address: `/my-deals/?deal_id=DEAL-ID`.
+
 ### Common shortcode examples
 
 ```text
@@ -140,6 +154,7 @@ Leads from these tools carry the visitor's numbers in the lead note, for example
 [rch_leads_form form_title="Contact Us" tags="Website,Buyer" show_note="false"]
 [rch_testimonials title="What our clients say" limit="6" load_more="false"]
 [rch_testimonials agent_id="bbfa3a63-2fa0-4164-88e2-143e6ac6f9a0" limit="6"]
+[rch_deals title="My Deals" empty_message="Your agent has not added you to a deal yet."]
 [rch_off_market status="sold" display_type="swiper" columns="3" autoplay="true"]
 [rch_realscout_home_value title="What's my home worth?" subtitle="Get a free instant estimate"]
 [rch_mortgage_calculator home_price="650000" down_payment_percent="10" lead_channel="CHANNEL-ID" tags="Mortgage,Website"]
@@ -413,6 +428,18 @@ Client testimonials from Rechat. On an agent sub-site it shows that agent's test
 | `agent_id` | Agent ID, agent post ID, or `current` | empty | Shows only that agent's testimonials. Agent ID = the ID on the agent's edit screen and in the Agents list. `current` = the agent of the agent page being viewed (for theme templates). An agent added by hand has no Agent ID, so all testimonials show |
 
 The **Testimonials Block** has the same filter: pick the agent in the **Agent** field.
+
+### [rch_deals] attributes
+
+A signed-in client's deals and shared documents. See **Add a client deals page**.
+
+| Attribute | Values | Default | What it does |
+| --- | --- | --- | --- |
+| `title` | Text | empty | Heading; replaces the built-in "Deals" heading |
+| `signin_text` | Text | A short sign-in invitation | Text above the Sign in button |
+| `empty_message` | Text | `No deals yet` | Shown when the client has no deals |
+| `color_mode` | `light`, `dark` | General tab setting | Light or dark for this shortcode only |
+| `deal_id` | A Rechat deal ID | empty | Opens that deal directly instead of the list |
 
 ### [rch_off_market] attributes
 

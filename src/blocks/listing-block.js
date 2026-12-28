@@ -273,7 +273,11 @@ registerBlockType('rch-rechat-plugin/listing-block', {
             }
             setNbhLoading(true);
             nbhTimerRef.current = setTimeout(() => {
-                apiFetch({ path: `/rch/v1/boundary-search?q=${encodeURIComponent(value.trim())}&limit=5` })
+                // Same country / state as this block; empty = General Settings default (applied in PHP).
+                const scope =
+                    `&country=${encodeURIComponent(filter_boundary_country || '')}` +
+                    `&state=${encodeURIComponent(filter_boundary_state || '')}`;
+                apiFetch({ path: `/rch/v1/boundary-search?q=${encodeURIComponent(value.trim())}&limit=5${scope}` })
                     .then((res) => {
                         setNbhResults(parseBoundarySearchOptions(res));
                     })
@@ -551,7 +555,7 @@ registerBlockType('rch-rechat-plugin/listing-block', {
                             ) : null}
                             </div>
                             <p className="components-base-control__help" style={{ marginTop: 8 }}>
-                                Type at least 2 characters to search Rechat boundaries (e.g. Westwood); pick results to add them. Add multiple places — their boundary IDs are sent to Rechat comma-separated (filter_boundary_ids).
+                                Type at least 2 characters to search Rechat boundaries (e.g. Westwood); pick results to add them. Add multiple places — their boundary IDs are sent to Rechat comma-separated (filter_boundary_ids). Only places inside the boundary country and state below are listed.
                             </p>
                         </div>
                         <SelectControl

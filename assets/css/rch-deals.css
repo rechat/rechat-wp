@@ -1,0 +1,113 @@
+/**
+ * [rch_deals] / Client Deals block.
+ * Colours use the Rechat SDK tokens set on <rechat-root>, so light / dark mode and the
+ * brand colour apply. The deal cards and documents are styled by the SDK itself.
+ */
+.rch-deals {
+  --rechat-deals-max-width: 1200px;
+  --rechat-deal-details-max-width: 1200px;
+  max-width: 1200px;
+  margin-inline: auto;
+}
+
+/* Sit on the theme's own ground, not the SDK's white / black page colour. */
+.rch-deals rechat-root {
+  background: transparent;
+}
+
+.rch-deals__title {
+  margin: 0 0 24px;
+  color: var(--rechat-content-primary, inherit);
+}
+
+/* A custom title replaces the SDK's own "Deals" heading. */
+.rch-deals--titled .rechat-deals__title {
+  display: none;
+}
+
+/* ---- What shows in which state ---- */
+.rch-deals__account,
+.rch-deals__notice,
+.rch-deals__admin,
+.rch-deals:not([data-state="signed-in"]) rechat-deals,
+.rch-deals[data-state="signed-in"] .rch-deals__prompt,
+.rch-deals:not([data-state="signed-in"]) .rch-deals__user,
+.rch-deals[data-error] .rechat-deals__empty-state {
+  display: none;
+}
+
+.rch-deals[data-state="loading"] {
+  min-height: 160px;
+}
+
+.rch-deals[data-state="unavailable"] .rch-deals__notice--unavailable,
+.rch-deals[data-state="signed-in"][data-error] .rch-deals__notice--error,
+.rch-deals[data-state="unavailable"][data-reason="portal"] .rch-deals__admin[data-reason="portal"],
+.rch-deals[data-state="unavailable"][data-reason="sdk"] .rch-deals__admin[data-reason="sdk"] {
+  display: block;
+}
+
+/* Signed out: prompt + button. */
+.rch-deals[data-state="signed-out"] .rch-deals__account {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.rch-deals__prompt,
+.rch-deals__notice {
+  max-width: 56ch;
+  color: var(--rechat-content-primary, inherit);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* Signed in: who is signed in + sign out. */
+.rch-deals[data-state="signed-in"] .rch-deals__account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-bottom: 28px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--rechat-border-opaque, #e4e4e7);
+}
+
+.rch-deals__user {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--rechat-content-secondary, inherit);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.rch-deals__admin {
+  max-width: 72ch;
+  margin-top: 16px;
+  padding: 12px 16px;
+  border: 1px solid #dba617;
+  background: #fcf9e8;
+  color: #1d2327;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* ---- Documents ---- */
+/* Themes indent lists inside page content. */
+.rch-deals .rechat-deal-details__files {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rch-deals .rechat-deal-details__file {
+  margin: 0;
+}
+
+/* Clients pick a document by its name: wrap it instead of cutting it off. */
+.rch-deals .rechat-deal-details__file-name {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}

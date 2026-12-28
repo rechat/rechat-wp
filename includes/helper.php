@@ -566,6 +566,9 @@ function rch_rechat_fetch_boundaries_for_settings($boundary_type, $country_iso =
 /**
  * Fill empty filter_boundary_country / filter_boundary_state from General Settings options.
  *
+ * The General Settings state is only added inside its own country: a listing set to another
+ * country with state "Any" stays country-wide (Canada + California matches nothing).
+ *
  * @param array<string, mixed> $atts
  * @return array<string, mixed>
  */
@@ -575,14 +578,13 @@ function rch_apply_listing_boundary_site_defaults($atts)
         return $atts;
     }
 
-    if (empty($atts['filter_boundary_country'])) {
-        $country = (string) get_option('rch_selected_country', '');
-        if ($country !== '') {
-            $atts['filter_boundary_country'] = strtoupper($country);
-        }
+    $country = strtoupper((string) get_option('rch_selected_country', ''));
+    if (empty($atts['filter_boundary_country']) && $country !== '') {
+        $atts['filter_boundary_country'] = $country;
     }
 
-    if (empty($atts['filter_boundary_state'])) {
+    $atts_country = empty($atts['filter_boundary_country']) ? '' : strtoupper(trim((string) $atts['filter_boundary_country']));
+    if (empty($atts['filter_boundary_state']) && $atts_country === $country) {
         $state = (string) get_option('rch_selected_state', '');
         if ($state !== '' && ! preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $state)) {
             $atts['filter_boundary_state'] = $state;
