@@ -928,11 +928,15 @@ Listing unavailable notice (/listing-detail/ not found or API error)
 }
 
 /* Leads Form block: consent / opt-in text above the submit button */
+.rch-lead-consent,
 .rch-leads-form-block__consent {
+  width: 100%;
+  grid-column: 1 / -1;
   margin: 14px 0 16px;
   font-size: 13px;
   line-height: 1.5;
 }
+.rch-lead-consent a,
 .rch-leads-form-block__consent a {
   text-decoration: underline;
 }

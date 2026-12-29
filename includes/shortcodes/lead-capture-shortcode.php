@@ -228,14 +228,16 @@ function rch_render_form_html($atts, $form_id, $lead_channel = '', $selected_tag
             <?php endif; ?>
 
             <?php if ($atts['show_phone_number']) : ?>
+                <?php $phone_required = rch_lead_phone_required(); ?>
                 <div class="form-group">
-                    <label for="<?php echo esc_attr($form_id); ?>_phone_number"><?php esc_html_e('Phone Number', 'rechat-plugin'); ?></label>
+                    <label for="<?php echo esc_attr($form_id); ?>_phone_number"><?php echo esc_html(rch_lead_phone_label($phone_required)); ?></label>
                     <input
                         type="tel"
                         id="<?php echo esc_attr($form_id); ?>_phone_number"
                         name="phone_number"
                         placeholder="<?php esc_attr_e('Enter your phone number', 'rechat-plugin'); ?>"
-                        required
+                        <?php echo $phone_required ? 'required' : ''; ?>
+
                         maxlength="20">
                 </div>
             <?php endif; ?>
@@ -264,6 +266,8 @@ function rch_render_form_html($atts, $form_id, $lead_channel = '', $selected_tag
                         maxlength="1000"></textarea>
                 </div>
             <?php endif; ?>
+
+            <?php echo rch_lead_consent_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in helper. ?>
 
             <button type="submit" class="rch-submit-btn"><?php esc_html_e('Submit Request', 'rechat-plugin'); ?></button>
         </form>

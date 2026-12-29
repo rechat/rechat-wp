@@ -266,10 +266,7 @@ function rch_mortgage_lead_cta_html($uid, array $a, $tool = '', array $listing =
 
     $form_id  = $uid . '-lead';
     $assignee = function_exists('rch_leads_form_resolve_assignee_email') ? rch_leads_form_resolve_assignee_email((string) ($listing['assignee'] ?? '')) : '';
-    $privacy  = trim((string) $a['privacyPolicyUrl']);
-    if ($a['consentText'] !== '' && $privacy === '' && function_exists('get_privacy_policy_url')) {
-        $privacy = (string) get_privacy_policy_url();
-    }
+    $phone_required = rch_lead_phone_required(! empty($a['phoneRequired']));
     $emails_estimate = $tool === 'calculator' && ! empty($a['emailEstimate']);
 
     if ($lead_ok && ! $is_editor && function_exists('rch_lead_antispam_enqueue_captcha')) {
@@ -338,8 +335,8 @@ function rch_mortgage_lead_cta_html($uid, array $a, $tool = '', array $listing =
                     <input type="email" id="<?php echo esc_attr($form_id); ?>-email" name="email" autocomplete="email" required />
                 </div>
                 <div class="rch-mt-modal__group">
-                    <label for="<?php echo esc_attr($form_id); ?>-phone"><?php echo esc_html($a['phoneRequired'] ? __('Phone Number', 'rechat-plugin') : __('Phone Number (optional)', 'rechat-plugin')); ?></label>
-                    <input type="tel" id="<?php echo esc_attr($form_id); ?>-phone" name="phone_number" autocomplete="tel" <?php echo $a['phoneRequired'] ? 'required' : ''; ?> />
+                    <label for="<?php echo esc_attr($form_id); ?>-phone"><?php echo esc_html(rch_lead_phone_label($phone_required)); ?></label>
+                    <input type="tel" id="<?php echo esc_attr($form_id); ?>-phone" name="phone_number" autocomplete="tel" <?php echo $phone_required ? 'required' : ''; ?> />
                 </div>
                 <?php if (! empty($a['askTimeline'])) : ?>
                     <div class="rch-mt-modal__group">
@@ -357,14 +354,7 @@ function rch_mortgage_lead_cta_html($uid, array $a, $tool = '', array $listing =
                     <textarea id="<?php echo esc_attr($form_id); ?>-message" name="note" rows="3"></textarea>
                 </div>
 
-                <?php if ($a['consentText'] !== '' || $privacy !== '') : ?>
-                    <p class="rch-mt-modal__consent">
-                        <?php echo esc_html($a['consentText']); ?>
-                        <?php if ($privacy !== '') : ?>
-                            <a href="<?php echo esc_url($privacy); ?>" target="_blank" rel="noopener"><?php esc_html_e('Privacy Policy', 'rechat-plugin'); ?></a>
-                        <?php endif; ?>
-                    </p>
-                <?php endif; ?>
+                <?php echo rch_lead_consent_html('rch-mt-modal__consent', (string) $a['consentText'], (string) $a['privacyPolicyUrl']); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in helper. ?>
 
                 <button type="submit" class="rch-mt__button rch-mt-modal__submit"><?php echo esc_html($a['submitButtonText']); ?></button>
                 <p class="rch-mt-modal__status" role="status" aria-live="polite" data-rch-mt-status></p>

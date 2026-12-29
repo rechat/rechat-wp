@@ -539,13 +539,9 @@ function rch_render_leads_form_block($attributes)
     $show_first_name     = isset($attributes['showFirstName']) ? (bool) $attributes['showFirstName'] : true;
     $show_last_name      = isset($attributes['showLastName']) ? (bool) $attributes['showLastName'] : true;
     $show_phone_number   = isset($attributes['showPhoneNumber']) ? (bool) $attributes['showPhoneNumber'] : true;
-    $phone_required      = isset($attributes['phoneRequired']) ? (bool) $attributes['phoneRequired'] : true;
+    $phone_required      = rch_lead_phone_required(isset($attributes['phoneRequired']) ? (bool) $attributes['phoneRequired'] : true);
     $consent_text        = isset($attributes['consentText']) ? trim((string) $attributes['consentText']) : '';
     $privacy_policy_url  = isset($attributes['privacyPolicyUrl']) ? trim((string) $attributes['privacyPolicyUrl']) : '';
-    // Consent text without its own link falls back to the site's Privacy Policy page (Settings → Privacy).
-    if ($consent_text !== '' && $privacy_policy_url === '' && function_exists('get_privacy_policy_url')) {
-        $privacy_policy_url = (string) get_privacy_policy_url();
-    }
     $show_email          = isset($attributes['showEmail']) ? (bool) $attributes['showEmail'] : true;
     $show_note           = isset($attributes['showNote']) ? (bool) $attributes['showNote'] : true;
     $selected_tags       = isset($attributes['selectedTagsFrom']) && is_array($attributes['selectedTagsFrom'])
@@ -601,7 +597,7 @@ function rch_render_leads_form_block($attributes)
             <?php endif; ?>
             <?php if ($show_phone_number) : ?>
                 <div class="form-group">
-                    <label for="<?php echo esc_attr($form_uid); ?>-phone_number"><?php echo esc_html($phone_required ? __('Phone Number', 'rechat-plugin') : __('Phone Number (optional)', 'rechat-plugin')); ?></label>
+                    <label for="<?php echo esc_attr($form_uid); ?>-phone_number"><?php echo esc_html(rch_lead_phone_label($phone_required)); ?></label>
                     <input type="tel" id="<?php echo esc_attr($form_uid); ?>-phone_number" name="phone_number" placeholder="<?php esc_attr_e('Enter your phone number', 'rechat-plugin'); ?>" <?php echo $phone_required ? 'required ' : ''; ?>/>
                 </div>
             <?php endif; ?>
@@ -618,14 +614,7 @@ function rch_render_leads_form_block($attributes)
                 </div>
             <?php endif; ?>
 
-            <?php if ($consent_text !== '' || $privacy_policy_url !== '') : ?>
-                <p class="rch-leads-form-block__consent">
-                    <?php echo esc_html($consent_text); ?>
-                    <?php if ($privacy_policy_url !== '') : ?>
-                        <a href="<?php echo esc_url($privacy_policy_url); ?>" target="_blank" rel="noopener"><?php esc_html_e('Privacy Policy', 'rechat-plugin'); ?></a>
-                    <?php endif; ?>
-                </p>
-            <?php endif; ?>
+            <?php echo rch_lead_consent_html('rch-leads-form-block__consent', $consent_text, $privacy_policy_url); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in helper. ?>
 
             <button type="submit" class="rch-leads-form-block__submit" <?php echo $is_editor ? 'disabled' : ''; ?>><?php echo esc_html($submit_button_text); ?></button>
         </form>

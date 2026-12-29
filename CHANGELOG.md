@@ -1,5 +1,15 @@
 # Changelog
 
+## 7.0.119
+
+- **New: contact opt-in for every lead form.** **Rechat → General → Lead capture → Contact opt-in** sets the
+  opt-in text, the Privacy Policy link and an optional phone number once, for the Leads Form block,
+  `[rch_leads_form]`, the listing inquiry form, the agent page form and the mortgage tools popup. On a
+  multisite, agent and office sites use the main site's settings unless they fill in their own. A block
+  with its own consent text keeps it. Off by default: forms do not change until it is filled in.
+- **Theme overrides:** a theme template that prints its own agent form needs `rch_lead_phone_required()`
+  and `rch_lead_consent_html()` to follow the setting.
+
 ## 7.0.118
 
 - **Fixed: the Listing block's place search ignored the country and state.** It now lists only places

@@ -170,8 +170,8 @@ $license_number = get_post_meta($post_id, 'license_number', true);
 
                             <!-- Phone Number -->
                             <div class="form-group">
-                                <label for="phone_number">Phone Number</label>
-                                <input type="tel" id="phone_number" name="phone_number" placeholder="Enter your phone number" required>
+                                <label for="phone_number"><?php echo esc_html(rch_lead_phone_label(rch_lead_phone_required())); ?></label>
+                                <input type="tel" id="phone_number" name="phone_number" placeholder="Enter your phone number"<?php echo rch_lead_phone_required() ? ' required' : ''; ?>>
                             </div>
 
                             <!-- Email Address -->
@@ -185,6 +185,8 @@ $license_number = get_post_meta($post_id, 'license_number', true);
                                 <label for="note">Note</label>
                                 <textarea id="note" name="note" placeholder="Write your note here" required></textarea>
                             </div>
+
+                            <?php echo rch_lead_consent_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in helper. ?>
 
                             <!-- Submit Button -->
                             <button type="submit">Submit Request</button>

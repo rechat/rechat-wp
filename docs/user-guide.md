@@ -697,6 +697,7 @@ Site-wide options live on the **General**, **Local Logic & Maps**, **Import / Ex
 | Listings & location | Find boundary ID | Type a neighborhood, city or ZIP, click **Copy ID**, paste into `filter_boundary_ids` |
 | Lead capture | Listing Page Lead Capture: Lead Source, Tags | Lead channel and tags for listing-page inquiries and `[rch_leads_form]` |
 | Lead capture | Agent Page Lead Capture: Lead Source, Tags | Same for the agent profile contact form. Leads are assigned to that agent |
+| Lead capture | Contact opt-in: Opt-in text, Privacy Policy link, Phone number is optional | One opt-in text above the submit button of every lead form (Leads Form block and shortcode, listing pages, agent pages, mortgage tools), and an optional phone field. On a multisite, agent and office sites use the main site's settings unless they fill in their own. A block with its own consent text keeps it |
 | Rechat brand color | Color mode, Theme, Corner radius, Map style, Brand color | Look of all Rechat listing widgets: Light/Dark, Rechat/Compact, Default/Sharp corners, map preset, accent color. **Save brand color** (administrators only) |
 
 A lead form needs a Lead Source. Without one, submissions fail with "Lead channel is required."

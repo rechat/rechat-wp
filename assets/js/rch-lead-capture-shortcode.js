@@ -54,7 +54,9 @@
       var phoneEl = document.getElementById(formId + '_phone_number');
       var emailEl = document.getElementById(formId + '_email');
 
-      if (phoneEl && !isValidPhone(phoneEl.value.trim())) {
+      // An empty phone is fine when the field is optional; the browser checks required fields.
+      var phone = phoneEl ? phoneEl.value.trim() : '';
+      if (phoneEl && (phone !== '' || phoneEl.required) && !isValidPhone(phone)) {
         window.alert(l10n.invalidPhone);
         return;
       }
